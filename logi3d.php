@@ -2,7 +2,7 @@
 /**
  * Plugin Name: Logi3D
  * Description: Animations pédagogiques 3D pour la logistique (fichiers HTML). Chaque animation a son code court, utilisable dans une page, un article ou une leçon Sensei. Nouvelles animations : menu « Logi3D » → téléverser un fichier .html.
- * Version: 1.5.0
+ * Version: 1.6.0
  * Requires at least: 5.8
  * Requires PHP: 7.0
  * License: GPL-2.0-or-later
@@ -16,7 +16,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-define( 'LOGI3D_VERSION', '1.5.0' );
+define( 'LOGI3D_VERSION', '1.6.0' );
 define( 'LOGI3D_FILE', __FILE__ );
 define( 'LOGI3D_DIR', plugin_dir_path( __FILE__ ) );
 define( 'LOGI3D_URL', plugin_dir_url( __FILE__ ) );
