@@ -18,6 +18,7 @@ Ensuite, les nouvelles versions publiées ici arrivent toutes seules sur le site
 | Volumes d'un entrepôt | `[logi3d_volumes_entrepot]` |
 | Volumes d'un rayonnage à palettes | `[logi3d_volumes_rayonnage]` |
 | Calcul de palettes par zone | `[logi3d_calcul_palettes]` |
+| Une partie de logiPOLY, pas à pas | `[logi3d_logipoly]` |
 
 D'autres animations (fichiers `.html`) s'ajoutent depuis le menu **Logi3D** de WordPress, sans mise à jour de l'extension. Options : `logo="non"` pour cacher le logo, `hauteur="900"` pour la hauteur de départ.
 
