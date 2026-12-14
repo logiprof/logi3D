@@ -49,7 +49,8 @@ button:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
 .tabs button[aria-selected="true"]{background:var(--accent);color:#fff}
 .tabs button[aria-selected="true"] i{border-color:#fff;color:#fff}
 .main{display:grid;grid-template-columns:minmax(0,1fr);gap:12px}
-@media (min-width:900px){.main{grid-template-columns:minmax(0,1.5fr) minmax(330px,1fr);align-items:stretch}}
+@media (min-width:900px){.panel{grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);column-gap:22px}.panel .pl,.panel .pr{display:grid;gap:9px;align-content:start}}
+.panel .pl,.panel .pr{display:grid;gap:9px;align-content:start}
 
 /* ---------- Scène 3D ---------- */
 .stage{padding:0;position:relative;overflow:hidden;display:flex;flex-direction:column}
@@ -57,7 +58,7 @@ button:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
 .viewbar .btn{min-height:30px;padding:4px 9px;font-size:13px;background:rgba(255,255,255,.92)}
 .viewbar .btn[aria-pressed="true"]{background:var(--accent);color:#fff}
 .viewbar .hint{align-self:center;font-size:12px;color:#fff;text-shadow:0 1px 2px rgba(0,0,0,.6);margin-right:4px}
-.scene{position:relative;width:100%;height:clamp(360px,56vw,620px);overflow:hidden;cursor:grab;touch-action:pan-y;user-select:none;-webkit-user-select:none}
+.scene{position:relative;width:100%;height:clamp(380px,min(50vw,calc(100vh - 250px)),720px);overflow:hidden;cursor:grab;touch-action:pan-y;user-select:none;-webkit-user-select:none}
 .scene.drag{cursor:grabbing}
 .scene.lp{background:radial-gradient(ellipse at 50% 40%,#b98b5a 0%,#9a6c3f 55%,#6f4a28 100%)}
 .scene.elp{background:radial-gradient(ellipse at 50% 35%,#3b4652 0%,#262d35 60%,#161a1f 100%)}
@@ -222,16 +223,25 @@ table.out td:first-child{font-weight:600;white-space:nowrap}
 .mini span{border-radius:2px;background:#F4F2EC}
 .mini .c{grid-area:2/2/11/11;background:#E8E5DE;border-radius:6px;display:grid;place-items:center;font-size:11px;color:#5A606A;font-weight:700}
 
+/* ---------- Téléphones par-dessus le plateau ---------- */
+.ovph{position:absolute;right:12px;top:52px;bottom:12px;z-index:6;display:flex;gap:12px;align-items:flex-start;pointer-events:none}
+.ovph .ph{width:auto;pointer-events:auto}
+.ovph .ph figcaption{white-space:nowrap;order:-1;background:rgba(27,30,34,.88);color:#fff;padding:3px 10px;border-radius:999px;font-size:12.5px}
+.ovph .ph-frame{box-shadow:0 14px 34px rgba(0,0,0,.45)}
+.ovph:empty{display:none}
+.scene .caption,.scene .phases{left:calc((100% - var(--offx,0px)) / 2)}
+@media (max-width:760px){.ovph{position:static;justify-content:center;padding:10px 8px 12px;background:var(--surface)}.ovph .ph{width:min(200px,47%)}.ovph .ph figcaption{order:0;background:none;color:var(--muted)}}
+
 /* ---------- Plein écran ---------- */
-.wrap.fs{height:100%;overflow:hidden;grid-template-rows:auto auto auto minmax(0,1fr)}
+.wrap.fs{height:100%;overflow:hidden;grid-template-rows:auto auto minmax(0,1fr)}
 .wrap.fs header{display:none}
-.wrap.fs .main{grid-template-columns:minmax(0,1.7fr) minmax(360px,1fr);min-height:0}
+.wrap.fs .main{grid-template-columns:minmax(0,1fr) 340px;min-height:0}
+.wrap.fs .panel{grid-template-columns:1fr}
 .wrap.fs .stage{min-height:0}
 .wrap.fs .scene{height:100%!important;flex:1}
 .wrap.fs .panel{overflow:auto}
 .wrap.fs .panel h2{font-size:30px}
 .wrap.fs .panel p,.wrap.fs .mode{font-size:16.5px}
-.wrap.fs .ph{width:min(250px,47%)}
 .wrap.big .main{grid-template-columns:minmax(0,1fr)}
 @media (max-width:620px){.viewbar{top:auto;bottom:8px}.caption{bottom:50px}.hud{max-width:70%}.hud .p{font-size:11.5px;padding:3px 9px 3px 4px}.hud .p i{width:16px;height:16px}.hud .p em{display:none}.viewbar .hint{display:none}.caption{font-size:13px}}
 
@@ -303,6 +313,7 @@ ol.steps4{margin:0;padding-left:22px;font-weight:600}
         <div class="phases" id="phases" hidden><span>1 · Lancer les dés</span><span>2 · Avancer</span><span>3 · Jouer la case</span><span>4 · Fin du tour</span></div>
         <div class="caption" id="caption" aria-live="polite"></div>
       </div>
+      <div class="ovph" id="ovph" aria-label="Téléphones des joueurs"></div>
     </section>
     <aside class="card panel" id="panel" aria-live="polite"></aside>
   </div>
@@ -474,7 +485,7 @@ var sc=boardbox.querySelector('.elp-scale'); if(sc) sc.style.transform='none';
 var VIEW={yaw:-18,tilt:52,zoom:1,fx:1000,fy:1000};
 var CAM={yaw:-18,tilt:52,zoom:1,fx:1000,fy:1000};
 var follow=true, userYaw=null;
-function sceneSize(){return {w:scene.clientWidth,h:scene.clientHeight};}
+function sceneSize(){return {w:scene.clientWidth-(typeof OFFX==='number'?OFFX:0),h:scene.clientHeight};}
 function applyCam(){
   var s=sceneSize(), base=Math.min(s.w/2000, s.h/(2000*(0.42+0.58*Math.cos(CAM.tilt*Math.PI/180))))*0.9;
   var k=base*CAM.zoom;
@@ -658,7 +669,7 @@ function qScreen(o){
 var PHONES=[];
 function phones(list){
   PHONES=list;
-  var box=panel.querySelector('.phones'); if(!box)return;
+  var box=$('ovph'); if(!box)return;
   var keep=box.querySelectorAll('.ph'), same=keep.length===list.length&&list.every(function(p,k){return keep[k].getAttribute('data-id')===p.id;});
   if(!same){
     box.innerHTML=list.map(function(p){return '<figure class="ph" data-id="'+p.id+'"><div class="ph-frame"><div class="ph-scr"><div class="ph-in"></div></div></div><figcaption><i style="background:'+P[p.id].hex+'"></i>Téléphone de '+P[p.id].nom+'</figcaption></figure>';}).join('');
@@ -669,7 +680,20 @@ function phones(list){
   });
   scalePhones();
 }
-function scalePhones(){panel.querySelectorAll('.ph-scr').forEach(function(s){var k=s.clientWidth/320;s.querySelector('.ph-in').style.transform='scale('+k+')';});}
+var OFFX=0;
+function scalePhones(){
+  var box=$('ovph'); if(!box) return;
+  var over=getComputedStyle(box).position==='absolute', figs=box.querySelectorAll('.ph');
+  if(over){
+    var hAvail=Math.min(scene.clientHeight-52-12-26, 450), w=Math.round(hAvail*320/580)+14;
+    var maxW=(scene.clientWidth*0.5-12*(figs.length+1))/Math.max(1,figs.length);
+    if(w>maxW) w=Math.round(maxW);
+    figs.forEach(function(f){f.style.width=w+'px';});
+  } else figs.forEach(function(f){f.style.width='';});
+  box.querySelectorAll('.ph-scr').forEach(function(s){var k=s.clientWidth/320;s.querySelector('.ph-in').style.transform='scale('+k+')';});
+  var nx=over&&figs.length?box.offsetWidth+16:0;
+  if(nx!==OFFX){OFFX=nx;scene.style.setProperty('--offx',OFFX+'px');applyCam();}
+}
 
 /* ================= Moteur des étapes (annulable) ================= */
 var RUN=0, CANCEL={};
@@ -1114,13 +1138,13 @@ function panelHtml(k,st){
   var L=list(), s=L[k];
   if(CH==='partie'){
     var who=s.who?P[s.who]:null;
-    return '<div class="kicker">'+(who?'<i style="background:'+who.hex+'"></i>':'')+'Une partie · '+(k+1)+' / '+L.length+'</div><h2>'+s.title+'</h2>'+(typeof s.text==='function'?s.text(st):s.text)+modeBox(s)+'<div class="phones"></div>';
+    return '<div class="pl"><div class="kicker">'+(who?'<i style="background:'+who.hex+'"></i>':'')+'Une partie · '+(k+1)+' / '+L.length+'</div><h2>'+s.title+'</h2>'+(typeof s.text==='function'?s.text(st):s.text)+'</div><div class="pr">'+modeBox(s)+'</div>';
   }
   var nb=s.cases.length;
-  return '<div class="kicker">Les cases · '+(k+1)+' / '+L.length+(nb>1?' · '+nb+' cases de ce type':'')+'</div>'+
-    '<div class="casehead">'+caseCard(s.cases[0])+'<div><h2>'+s.title+'</h2><p class="does">'+s.does+'</p></div></div>'+
+  return '<div class="pl"><div class="kicker">Les cases · '+(k+1)+' / '+L.length+(nb>1?' · '+nb+' cases de ce type':'')+'</div>'+
+    '<div class="casehead">'+caseCard(s.cases[0])+'<div><h2>'+s.title+'</h2><p class="does">'+s.does+'</p></div></div></div><div class="pr">'+
     (s.table?'<table class="out">'+s.table.map(function(t){return '<tr><td>'+t[0]+'</td><td>'+t[1]+'</td></tr>';}).join('')+'</table>':'')+
-    '<ul class="rules">'+s.rules.map(function(x){return '<li>'+x+'</li>';}).join('')+'</ul>'+modeBox(s)+'<div class="phones"></div>';
+    '<ul class="rules">'+s.rules.map(function(x){return '<li>'+x+'</li>';}).join('')+'</ul>'+modeBox(s)+'</div>';
 }
 var autoT=null, playing=false;
 async function go(k){
@@ -1169,27 +1193,40 @@ function fsChange(){var on=!!(document.fullscreenElement||document.webkitFullscr
 document.addEventListener('fullscreenchange',fsChange);document.addEventListener('webkitfullscreenchange',fsChange);
 
 function onResize(){applyCam();scalePhones();}
-if(window.ResizeObserver){new ResizeObserver(onResize).observe(scene);new ResizeObserver(scalePhones).observe(panel);}
+if(window.ResizeObserver){new ResizeObserver(onResize).observe(scene);}
 window.addEventListener('resize',onResize);
 
 /* focus() garde la dernière case pour le bouton « Suivre » */
 var _focus=focus; focus=function(i,z){LASTF=i;_focus(i,z);};
-/* Logos des entreprises : lus sur le site (uploads/logipoly-logos/), jamais dans le fichier publié. */
-function slug(t){return String(t).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-+|-+$/g,'');}
+/* Logos des entreprises : lus sur le site (LogiPOLY, route logipoly/v1/logos), jamais dans le fichier publié. */
+function slug(t){return String(t).normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-+|-+$/g,'');}
+function setLogo(c,url){
+  var im=new Image();
+  im.onload=function(){
+    c.logo=url;
+    var cell=boardbox.querySelector('.elp-case[data-case="'+c.i+'"]'); if(!cell) return;
+    var sp=cell.querySelectorAll(':scope > span')[2]; if(sp) sp.innerHTML='<img src="'+url+'" alt="" style="max-width:124px;max-height:64px;object-fit:contain">';
+    var pc=panel.querySelector('.casecard'); if(pc&&CH==='cases'&&list()[cur].cases[0]===c.i) panel.innerHTML=panelHtml(cur,ST);
+  };
+  im.src=url;
+}
 function loadLogos(){
-  var path=location.pathname, k=path.indexOf('/wp-content/');
-  if(!/^https?:$/.test(location.protocol)||k<0) return;
-  var base=location.origin+path.slice(0,k)+'/wp-content/uploads/logipoly-logos/';
-  CASES.forEach(function(c){
-    if(c.type!=='titre'||c.kind==='service') return;
-    var url=base+slug(c.nom)+'.png', im=new Image();
-    im.onload=function(){
-      c.logo=url;
-      var cell=boardbox.querySelector('.elp-case[data-case="'+c.i+'"]'); if(!cell) return;
-      var sp=cell.querySelectorAll(':scope > span')[2]; if(sp) sp.innerHTML='<img src="'+url+'" alt="" style="max-width:124px;max-height:64px;object-fit:contain">';
-    };
-    im.src=url;
-  });
+  if(!/^https?:$/.test(location.protocol)) return;
+  var path=location.pathname, k=path.indexOf('/wp-content/'), root=location.origin+(k>=0?path.slice(0,k):'');
+  var titres=CASES.filter(function(c){return c.type==='titre'&&c.kind!=='service';});
+  function apply(map){
+    var byslug={}; Object.keys(map||{}).forEach(function(n){byslug[slug(n)]=map[n];});
+    titres.forEach(function(c){var u=byslug[slug(c.nom)]; if(u) setLogo(c,u);});
+  }
+  function probe(){ // ancienne méthode : fichiers importés par le zip de LogiPOLY
+    if(k<0) return;
+    titres.forEach(function(c){
+      var base=root+'/wp-content/uploads/logipoly-logos/'+slug(c.nom), ext=['png','jpg','webp'], n=0;
+      (function next(){if(n>=ext.length)return;var u=base+'.'+ext[n++],im=new Image();im.onload=function(){setLogo(c,u);};im.onerror=next;im.src=u;})();
+    });
+  }
+  function get(u){return fetch(u,{credentials:'omit'}).then(function(r){if(!r.ok)throw 0;return r.json();});}
+  get(root+'/wp-json/logipoly/v1/logos').catch(function(){return get(root+'/?rest_route=/logipoly/v1/logos');}).then(apply).catch(probe);
 }
 applyCam();
 loadLogos();
