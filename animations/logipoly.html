@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Une partie de logiPOLY, pas à pas</title>
+<title>Jouer à logiPOLY, pas à pas</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@125,300;125,700;125,800&family=Inter:wght@400;500;600;700;800&family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -234,6 +234,28 @@ table.out td:first-child{font-weight:600;white-space:nowrap}
 .wrap.fs .ph{width:min(250px,47%)}
 .wrap.big .main{grid-template-columns:minmax(0,1fr)}
 @media (max-width:620px){.viewbar{top:auto;bottom:8px}.caption{bottom:50px}.hud{max-width:70%}.hud .p{font-size:11.5px;padding:3px 9px 3px 4px}.hud .p i{width:16px;height:16px}.hud .p em{display:none}.viewbar .hint{display:none}.caption{font-size:13px}}
+
+/* v2 : chapitres, temps du tour, cartes de case */
+.seg.chap button[aria-pressed="true"]{background:var(--accent)}
+.phases{position:absolute;left:50%;bottom:76px;transform:translateX(-50%);z-index:5;display:flex;gap:4px;background:rgba(27,30,34,.82);padding:4px;border-radius:999px;pointer-events:none}
+.phases[hidden]{display:none}
+.phases span{font:700 12.5px Inter,sans-serif;color:#C9CDD3;padding:5px 11px;border-radius:999px;white-space:nowrap;transition:background .25s,color .25s}
+.phases span.done{color:#8FD3A6}
+.phases span.on{background:var(--lp-y);color:var(--lp-ink)}
+.hl.soft{animation:none;box-shadow:0 0 0 9px var(--lp-y),0 0 34px 12px rgba(255,229,0,.6)}
+.casehead{display:flex;gap:14px;align-items:flex-start}
+.casehead h2{margin:0 0 6px}
+.casecard{position:relative;flex:none;border-radius:10px;overflow:hidden;box-shadow:0 6px 16px rgba(0,0,0,.25);background:#23272D}
+.casecard .elp-case{border-radius:10px!important}
+.casecard .own{display:none}
+.does{font-size:15.5px}
+ul.rules{margin:0;padding-left:20px;font-size:14px}
+ul.rules li{margin:3px 0}
+ol.steps4{margin:0;padding-left:22px;font-weight:600}
+.ap-title .lg{display:flex;justify-content:center;padding:4px 12px}
+.ap-title .lg img{max-height:42px;max-width:70%;object-fit:contain}
+.pawn{transform-origin:50% 100%}
+@media (max-width:620px){.phases{bottom:84px}.phases span{font-size:10.5px;padding:4px 7px}.casehead{flex-direction:column}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
 </head>
@@ -241,19 +263,23 @@ table.out td:first-child{font-weight:600;white-space:nowrap}
 <div class="wrap" id="wrap">
   <header>
     <div class="tag">Jeux · logiPOLY</div>
-    <h1>Une partie de logiPOLY, pas à pas</h1>
-    <p>Noah, Lina et Zoé jouent une partie. Avance étape par étape : le plateau en 3D montre les pions et les dés, à droite les téléphones des joueurs et la règle. Choisis la version : logiPOLY (plateau sur la table) ou e-logiPOLY (tout à l'écran).</p>
+    <h1>Jouer à logiPOLY, pas à pas</h1>
+    <p>1. Une partie : Noah, Lina et Zoé jouent 3 tours de table, avec les 4 temps de chaque tour. 2. Les cases : chaque type de case expliqué, avec un exemple. Avance à ton rythme ou lance la lecture auto.</p>
   </header>
 
   <div class="bar">
-    <button class="btn" type="button" id="prev">◀ Précédent</button>
+    <div class="seg chap" role="group" aria-label="Chapitre">
+      <button type="button" id="chP" aria-pressed="true">1. Une partie<small>le déroulement</small></button>
+      <button type="button" id="chC" aria-pressed="false">2. Les cases<small>chaque type expliqué</small></button>
+    </div>
+    <button class="btn" type="button" id="prev">◀</button>
     <button class="btn primary" type="button" id="next">Suivant ▶</button>
-    <div class="seg" role="group" aria-label="Version du jeu">
+    <button class="btn" type="button" id="play" aria-pressed="false">▶ Lecture auto</button>
+    <button class="btn" type="button" id="replay" title="Rejouer l'étape">↻</button>
+    <div class="seg spacer" role="group" aria-label="Version du jeu">
       <button type="button" id="mLP" aria-pressed="true">logiPOLY<small>plateau sur la table</small></button>
       <button type="button" id="mELP" aria-pressed="false">e-logiPOLY<small>tout à l'écran</small></button>
     </div>
-    <button class="btn spacer" type="button" id="play" aria-pressed="false">Lecture auto</button>
-    <button class="btn" type="button" id="replay">↻ Rejouer l'étape</button>
     <button class="btn" type="button" id="vfs" title="Plein écran" aria-label="Plein écran">⛶</button>
   </div>
 
@@ -274,6 +300,7 @@ table.out td:first-child{font-weight:600;white-space:nowrap}
           <div class="layer" id="layer"></div>
         </div>
         <div class="hud" id="hud" aria-live="off"></div>
+        <div class="phases" id="phases" hidden><span>1 · Lancer les dés</span><span>2 · Avancer</span><span>3 · Jouer la case</span><span>4 · Fin du tour</span></div>
         <div class="caption" id="caption" aria-live="polite"></div>
       </div>
     </section>
@@ -617,7 +644,7 @@ function joinScreen(id,step){
 }
 function titleCard(i){
   var c=caseOf(i);
-  return '<div class="ap-title"><div class="band" style="background:'+c.couleur+'">'+esc((c.groupe||'').toUpperCase())+'</div><div class="nm ax">'+esc(c.nom)+'</div><div class="pr"><span>Prix<b>'+c.prix+' $</b></span><span>Frais<b>'+c.frais+' $</b></span><span>Hypothèque<b>'+(c.hypo||c.frais)+' $</b></span></div></div>';
+  return '<div class="ap-title"><div class="band" style="background:'+c.couleur+'">'+esc((c.groupe||'').toUpperCase())+'</div><div class="nm ax">'+esc(c.nom)+'</div>'+(c.logo?'<div class="lg"><img src="'+c.logo+'" alt=""></div>':'')+'<div class="pr"><span>Prix<b>'+c.prix+' $</b></span><span>Frais<b>'+c.frais+' $</b></span><span>Hypothèque<b>'+(c.hypo||c.frais)+' $</b></span></div></div>';
 }
 function qScreen(o){
   var h='<div class="aq'+(o.cls?' '+o.cls:'')+'"><div class="aq-top"><span class="bk">‹</span><span class="t ax">'+(o.title||'Carte Question')+'</span></div>';
@@ -682,7 +709,7 @@ async function walk(id,n,st,r){
     await frames(250,function(p){PW[id].x=from.x+(to.x-from.x)*p;PW[id].y=from.y+(to.y-from.y)*p;PW[id].z=Math.sin(p*Math.PI)*70;billboard();},r);
   }
   ORDER.forEach(function(k){if(k!==id){var q=pawnXY(k,st.pos[k],st);PW[k].x=q.x;PW[k].y=q.y;}});
-  PW[id].z=0; billboard();
+  PW[id].z=0; billboard(); hud(st);
 }
 async function slide(id,to,st,r){
   var from={x:PW[id].x,y:PW[id].y}; st.pos[id]=to; var q=pawnXY(id,to,st);
@@ -696,316 +723,440 @@ function pay(st,from,to,amount){
 }
 
 /* ================= Les étapes ================= */
+/* ================= Aides pour les étapes ================= */
+/* Plusieurs cases en surbrillance (ex. les 3 cases Chance) */
+var HLS=[];
+function hlMany(list){
+  HLS.forEach(function(e){e.remove();}); HLS=[];
+  (list||[]).forEach(function(i){
+    var c=center(i), corner=[0,10,20,30].indexOf(i)>=0, w=corner?C:(c.vertical?CW:C), h=corner?C:(c.vertical?C:CW);
+    var e=document.createElement('div'); e.className='hl on soft'; e.style.left=(c.x-w/2)+'px'; e.style.top=(c.y-h/2)+'px'; e.style.width=w+'px'; e.style.height=h+'px';
+    layer.appendChild(e); HLS.push(e);
+  });
+}
+/* Les 4 temps d'un tour (chapitre 1) */
+var PHASES=['Lancer les dés','Avancer','Jouer la case','Fin du tour'];
+function phase(n){
+  var el=$('phases'); if(!el) return;
+  el.hidden=n==null;
+  el.querySelectorAll('span').forEach(function(s,k){s.className=k+1<n?'done':(k+1===n?'on':'');});
+}
+/* La case, dessinée comme sur le plateau, en grand dans le panneau */
+function caseCard(i){
+  var src=boardbox.querySelector('.elp-case[data-case="'+i+'"]'); if(!src) return '';
+  var corner=[0,10,20,30].indexOf(i)>=0, w=corner?C:CW, h=C;
+  var cl=src.cloneNode(true); cl.removeAttribute('data-case');
+  cl.style.position='absolute'; cl.style.left='0'; cl.style.top='0'; cl.style.width=w+'px'; cl.style.height=h+'px'; cl.style.transform='none'; cl.style.flex='none'; if(corner&&cl.firstElementChild) cl.firstElementChild.style.transform='none';
+  var k=(corner?150:190)/h;
+  return '<div class="casecard" style="width:'+Math.round(w*k)+'px;height:'+Math.round(h*k)+'px"><div style="position:absolute;left:0;top:0;width:'+w+'px;height:'+h+'px;transform:scale('+k+');transform-origin:0 0">'+cl.outerHTML+'</div></div>';
+}
+function money(st,id,d){st.money[id]+=d;floatMoney(id,(d>0?'+':'−')+Math.abs(d)+' $',d>0);hud(st);}
+function rollTo(st,id,to){var n=((to-st.pos[id])%40+40)%40;var a=Math.max(1,Math.min(6,n-1)),b=n-a;if(b>6){b=6;a=n-6;}return [a,b];}
+async function turn(st,id,a,b,r,zoomTo){
+  st.turn=id; hud(st); placeAll(st); phase(1);
+  say(P[id].nom+' touche <b>Lancer les dés</b>.'); await wait(700,r);
+  await roll(a,b,r); say(P[id].nom+' fait <b>'+(a+b)+'</b>.'); await wait(300,r);
+  phase(2); var to=(st.pos[id]+a+b)%40; focus(zoomTo!=null?zoomTo:to,1.35);
+  var passGo=st.pos[id]+a+b>=40;
+  await walk(id,a+b,st,r);
+  if(passGo&&to!==0){money(st,id,200);say('<b>'+P[id].nom+'</b> passe par GO : +200 $.');await wait(900,r);}
+  hl(to); phase(3); return to;
+}
+async function endTurn(st,id,next,r,txt){
+  phase(4); say(txt||'Fin du tour de <b>'+P[id].nom+'</b>.'); await wait(1200,r);
+  hl(null); hideDice(); if(next){st.turn=next;hud(st);} phase(null);
+}
+
+/* ================= Questions des exemples ================= */
 var QFIFO={q:'Que veut dire la méthode FIFO dans un stock ?',ch:['Premier entré, premier sorti','Dernier entré, premier sorti','Premier périmé, premier sorti'],good:'A'};
 var QEUR={q:'Quelles sont les dimensions d\'une palette EUR ?',ch:['1200 × 1000 mm','1200 × 800 mm','1000 × 800 mm'],good:'B'};
 var QBL={q:'Quel document accompagne la marchandise livrée au client ?',ch:['Le bon de commande','La facture','Le bulletin de livraison'],good:'C'};
 function lp(){return MODE==='lp';}
+function homeMsg(id,st,dice,land,msg,btn){return home(id,st,{dice:dice,land:land,msg:msg,btn:btn});}
+function btnTap(txt,bg){return '<div class="ap-btn tap" style="margin-top:8px;background:'+bg+';color:#fff;border-color:'+bg+'">'+txt+'</div>';}
 
-var STEPS=[
-{n:'Préparer',who:null,
- title:'Préparer la partie',
- text:function(){return '<p>Trois joueurs, trois téléphones : Noah, Lina et Zoé. Chacun scanne le QR code de la fiche du plateau, tape son prénom et choisit la couleur de son pion.</p>';},
- lp:'Le plateau imprimé, les pions, les dés et les billets sont sur la table. Lina coche « Je suis le banquier » : elle distribue 1’500 $ en billets à chaque joueur et garde l\'argent de la banque à part.',
- elp:'Le plateau, les pions et l\'argent sont dans l\'appli. Chacun reçoit 1’500 $ sur son compte et la banque est automatique. Le plateau peut aussi être projeté au beamer (vue beamer de l\'enseignant).',
- rule:'L\'enseignant crée la partie et choisit les modules : les Cartes Question viennent de ces modules.',
+/* ================= Chapitre 1 : une partie ================= */
+var PARTIE=[
+{n:'Préparer',who:null,title:'Préparer la partie',
+ text:'<p>Trois joueurs, trois téléphones : <b>Noah</b>, <b>Lina</b> et <b>Zoé</b>. Chacun scanne le QR code du plateau, tape son prénom et choisit sa couleur. Chacun reçoit <b>1’500 $</b>.</p><p>On joue toujours dans le même ordre : Noah, puis Lina, puis Zoé. Chaque tour se fait en 4 temps :</p><ol class="steps4"><li>Lancer les dés</li><li>Avancer</li><li>Jouer la case</li><li>Fin du tour</li></ol>',
+ lp:'Le plateau, les pions et les billets sont sur la table. Lina est la banquière. Au début, on choisit une fois pour toute la partie : dés de l\'appli ou vrais dés.',
+ elp:'Tout est dans l\'appli : plateau, pions, dés et argent. La banque est automatique.',
  apply:function(st){st.turn='N';},
  play:async function(st,r){
-   ORDER.forEach(function(k){st.on[k]=0;}); placeAll(st); hud(st); focus(0,1.25);
+   ORDER.forEach(function(k){st.on[k]=0;}); placeAll(st); hud(st); focus(0,1.2); phase(null);
    phones([{id:'N',html:joinScreen('N',1)},{id:'L',html:joinScreen('L',1)}]);
-   say('Chaque joueur rejoint le plateau avec le code <b>QCMB</b>.');
-   await wait(900,r);
-   for(var k=0;k<3;k++){var id=ORDER[k];st.on[id]=1;placeAll(st);PW[id].z=320;billboard();var p0=PW[id];
-     await frames(500,function(p){p0.z=320*(1-p*p);billboard();},r); hud(st); await wait(350,r);}
-   say(lp()?'Les pions sont sur <b>GO</b>. Lina, la banquière, donne 1’500 $ à chacun.':'Les pions sont sur <b>GO</b>. L\'appli donne 1’500 $ à chacun.');
+   say('Chacun rejoint le plateau avec le code <b>QCMB</b>.'); await wait(800,r);
+   for(var k=0;k<3;k++){var id=ORDER[k];st.on[id]=1;placeAll(st);PW[id].z=320;billboard();var p0=PW[id];await frames(450,function(p){p0.z=320*(1-p*p);billboard();},r);hud(st);await wait(250,r);}
+   say('Les pions sont sur <b>GO</b>. C\'est parti !'); focus(null);
  }},
-{n:'Le plateau',who:null,
- title:'Le tour du plateau',
- text:function(){return '<p>40 cases. On part de <b>GO</b> et on avance dans le sens des flèches. Regarde les cases importantes sur le plateau.</p>';},
- lp:'C\'est le plateau imprimé posé sur la table. Les Cartes Question et Chance ne sont plus en papier : elles sont dans l\'appli.',
- elp:'C\'est le même plateau, dessiné dans l\'appli et dans la vue beamer.',
- rule:'Chaque passage par GO rapporte 200 $.',
- apply:function(){},
+{n:'Tour 1 · Noah',who:'N',title:'Noah achète une entreprise',
+ text:'<p>Noah fait <b>6</b> et arrive sur <b>Gétaz Miauton</b>. L\'entreprise est libre : il l\'achète <b>300 $</b>. La bande rouge montre qu\'elle est à lui.</p>',
+ lp:'Noah donne 300 $ en billets à Lina, la banquière. Lina touche « Vendre à Noah » : le titre arrive dans « Mes titres » de Noah.',
+ elp:'Noah touche « Acheter · 300 $ » : l\'appli fait le paiement.',
+ apply:function(st){st.pos.N=6;st.money.N-=300;st.own[6]='N';st.turn='L';},
  play:async function(st,r){
-   phones([{id:'N',html:home('N',st,{})}]);
-   var tour=[[0,'<b>GO</b> : le départ. +200 $ à chaque passage.'],[6,'<b>Entreprises</b> : 7 groupes de couleur. Libre : on peut l\'acheter. Groupe complet : frais doublés.'],[5,'<b>Services complémentaires</b> : on paie selon le nombre de services du propriétaire.'],[7,'<b>Carte Chance</b> : une carte tirée dans l\'appli.'],[2,'<b>Battle</b> : un duel de questions contre un autre joueur (100, 150 ou 250 $).'],[4,'<b>Taxes</b> : Écotaxe, Taxe RPLP, Taxe de transit.'],[10,'<b>Zone quarantaine</b> : répondre juste à une question pour sortir.'],[20,'<b>Stockage temporaire</b> : on passe son prochain tour.'],[30,'<b>Livraison express</b> : on avance jusqu\'à GO, sans les 200 $.']];
-   for(var k=0;k<tour.length;k++){hl(tour[k][0]);focus(tour[k][0],1.4);say(tour[k][1]);await wait(2300,r);}
-   hl(null);focus(null);say('À toi de jouer, Noah !');
+   phones([{id:'N',html:home('N',st,{roll:'tap'})}]);
+   await turn(st,'N',2,4,r);
+   phones([{id:'N',html:homeMsg('N',st,[2,4],'Gétaz Miauton',lp()?'Gétaz Miauton est libre : achète-la au banquier pour 300 $.':'Gétaz Miauton est libre.',lp()?'':'<div class="ap-btn yel tap" style="margin-top:8px">Acheter · 300 $</div>')}]);
+   say('Gétaz Miauton est <b>libre</b> : Noah l\'achète.'); await wait(1600,r);
+   money(st,'N',-300); st.own[6]='N'; paintOwners(st);
+   phones([{id:'N',html:home('N',st,{top:'<div class="ap-toast">Nouveau titre : <b>Gétaz Miauton</b></div>'+titleCard(6)})}]);
+   await wait(1500,r); await endTurn(st,'N','L',r,'Fin du tour de <b>Noah</b> (tout seul après 10 s).');
  }},
-{n:'Lancer les dés',who:'N',
- title:'Noah lance les dés',
- text:function(){return '<p>Le téléphone de Noah affiche « À toi, Noah ! ». Il touche <b>Lancer les dés</b> : les dés roulent, puis l\'appli lui dit où aller : 2 + 4 = 6 cases, jusqu\'à <b>Gétaz Miauton</b>.</p>';},
- lp:'Noah pose son pion sur la case que l\'appli lui indique. L\'appli sait où est chaque pion. (Si l\'enseignant a choisi « Vrais dés », on lance les dés sur la table.)',
- elp:'Le pion avance tout seul sur le plateau de l\'appli et au beamer.',
- rule:'Double 6 au premier lancer : on rejoue une fois.',
- apply:function(st){st.pos.N=6;},
- play:async function(st,r){
-   focus(null); phones([{id:'N',html:home('N',st,{roll:'tap'})},{id:'L',html:home('L',st,{})}]);
-   say('Noah touche <b>Lancer les dés</b>.'); await wait(1300,r);
-   say('Les dés roulent…'); await roll(2,4,r);
-   say('Noah fait <b>6</b>.'); await wait(500,r);
-   focus(3,1.5); await walk('N',6,st,r); hl(6);
-   var msg='Gétaz Miauton est libre : achète-la au banquier pour 300 $. Sinon, elle part aux enchères.';
-   phones([{id:'N',html:home('N',st,{dice:[2,4],land:'Gétaz Miauton',msg:lp()?msg:'Gétaz Miauton est libre. Tu peux l\'acheter 300 $.'})},{id:'L',html:home('L',st,{dice:[2,4],land:'Gétaz Miauton',msg:'Noah est sur <b>Gétaz Miauton</b>.',btn:lp()?'<div class="ap-row" style="margin-top:8px"><div class="ap-btn yel">Vendre à Noah · 300 $</div><div class="ap-btn">Enchères</div></div>':''})}]);
-   say('Noah arrive sur <b>Gétaz Miauton</b> : une entreprise libre.');
- }},
-{n:'Acheter',who:'N',
- title:'Acheter une entreprise',
- text:function(){return '<p>Gétaz Miauton est libre. Noah l\'achète au prix du plateau : <b>300 $</b>. Le titre lui appartient : la bande de sa couleur apparaît sur la case.</p>';},
- lp:'Noah donne 300 $ en billets à Lina. Lina touche « Vendre à Noah · 300 $ » sur son téléphone et lui donne la carte du titre. Le titre apparaît dans « Mes titres » chez Noah.',
- elp:'Noah touche « Acheter · 300 $ ». L\'appli retire l\'argent de son compte et lui donne le titre.',
- rule:'S\'il ne veut pas l\'acheter, l\'entreprise part aux enchères. Après l\'achat, le tour se termine tout seul après 10 s (ou avec « Fin de mon tour »).',
- apply:function(st){st.money.N-=300;st.own[6]='N';st.turn='L';},
- play:async function(st,r){
-   hl(6);focus(6,1.7);
-   if(lp()){
-     phones([{id:'N',html:home('N',st,{dice:[2,4],land:'Gétaz Miauton',msg:'Donne 300 $ en billets à Lina, la banquière.'})},{id:'L',html:home('L',st,{dice:[2,4],land:'Gétaz Miauton',msg:'Noah est sur <b>Gétaz Miauton</b>.',btn:'<div class="ap-row" style="margin-top:8px"><div class="ap-btn yel tap">Vendre à Noah · 300 $</div><div class="ap-btn">Enchères</div></div>'})}]);
-     say('Noah donne <b>300 $</b> en billets à Lina, la banquière.'); await wait(1200,r);
-     pay(st,'N',null,300); await wait(1200,r);
-     say('Lina touche <b>Vendre à Noah · 300 $</b>.'); await wait(1400,r);
-   } else {
-     phones([{id:'N',html:home('N',st,{dice:[2,4],land:'Gétaz Miauton',msg:'Gétaz Miauton est libre.',btn:'<div class="ap-row" style="margin-top:8px"><div class="ap-btn yel tap">Acheter · 300 $</div><div class="ap-btn">Enchères</div></div>'})},{id:'L',html:home('L',st,{dice:[2,4],land:'Gétaz Miauton',msg:'Noah est sur <b>Gétaz Miauton</b>.'})}]);
-     say('Noah touche <b>Acheter · 300 $</b>.'); await wait(1400,r);
-     pay(st,'N',null,300); await wait(800,r);
-   }
-   st.own[6]='N'; paintOwners(st);
-   phones([{id:'N',html:home('N',st,{top:'<div class="ap-toast">Nouveau titre : <b>Gétaz Miauton</b></div>'+titleCard(6),bottom:'<div class="ap-btn dark">Fin de mon tour</div><div style="font-size:12.5px;text-align:center;color:#5A606A">Fin du tour automatique dans <b>10 s</b> · Attendre</div>'})},{id:'L',html:home('L',st,{top:'<div class="ap-toast">Gétaz Miauton est maintenant chez <b>Noah</b>.</div>'})}]);
-   say('Gétaz Miauton appartient à <b>Noah</b>. Fin du tour dans 10 s…'); await wait(2600,r);
-   hl(null); st.turn='L'; hud(st); placeAll(st);
-   phones([{id:'N',html:home('N',st,{})},{id:'L',html:home('L',st,{roll:'tap'})}]);
-   say('Au tour de <b>Lina</b>.');
- }},
-{n:'Carte Chance',who:'L',
- title:'Lina tire une carte Chance',
- text:function(){return '<p>Lina fait 3 + 4 = 7 et arrive sur une case <b>Carte Chance</b>. Elle touche « Carte Chance » : l\'appli tire une carte dans le paquet du plateau.</p>';},
- lp:'« Joyeux anniversaire » : la banque lui offre 150 $. Comme Lina est aussi la banquière, elle prend 150 $ dans la caisse de la banque et les met avec son argent.',
- elp:'L\'appli affiche la carte et verse les 150 $ toute seule.',
- rule:'Certaines cartes sont des « codes à activer » : elles restent dans le téléphone jusqu\'au bon moment. D\'autres déplacent le pion : l\'appli dit où le poser.',
+{n:'Tour 1 · Lina',who:'L',title:'Lina tire une carte Chance',
+ text:'<p>Lina fait <b>7</b> et arrive sur une case <b>Carte Chance</b>. La carte : « Joyeux anniversaire » : la banque lui offre <b>150 $</b>.</p>',
+ lp:'La carte s\'affiche sur le téléphone de Lina ; elle prend 150 $ dans la caisse de la banque.',
+ elp:'La carte s\'affiche et l\'appli verse les 150 $.',
  apply:function(st){st.pos.L=7;st.money.L+=150;st.turn='Z';},
  play:async function(st,r){
-   focus(null); phones([{id:'L',html:home('L',st,{roll:'tap'})}]);
-   say('Lina touche <b>Lancer les dés</b>.'); await wait(1000,r);
-   await roll(3,4,r); say('Lina fait <b>7</b>.'); focus(4,1.5);
-   await walk('L',7,st,r); hl(7);
-   phones([{id:'L',html:home('L',st,{dice:[3,4],land:'Carte Chance',msg:'Case Chance : touche « Carte Chance ».',btn:'<div class="ap-btn tap" style="margin-top:8px;background:#C4561B;color:#fff;border-color:#C4561B">Carte Chance</div>'})}]);
-   say('Case <b>Carte Chance</b>.'); await wait(1800,r);
-   phones([{id:'L',html:'<div class="aq c"><div class="aq-top"><span class="bk">‹</span><span class="t ax">Carte Chance</span></div><div class="aq-sheet" style="background:transparent;padding:16px 10px"><div class="chance-card"><span class="k">CARTE CHANCE</span><b class="ax">Joyeux anniversaire</b><p>L\'équipe de l\'entrepôt vous a préparé un gâteau… sur une palette ! La banque vous offre 150 $.</p></div><div class="ap-btn dark tap">C\'est fait</div></div></div>'}]);
-   say('« <b>Joyeux anniversaire</b> » : la banque offre 150 $ à Lina.'); await wait(1800,r);
-   pay(st,null,'L',150); await wait(1600,r);
-   hl(null); st.turn='Z'; hud(st);
-   phones([{id:'L',html:home('L',st,{})},{id:'Z',html:home('Z',st,{roll:'tap'})}]);
-   say('Au tour de <b>Zoé</b>.');
+   phones([{id:'L',html:home('L',st,{roll:'tap'})}]);
+   await turn(st,'L',3,4,r);
+   phones([{id:'L',html:chanceScreen('Joyeux anniversaire','L\'équipe de l\'entrepôt vous a préparé un gâteau… sur une palette ! La banque vous offre 150 $.')}]);
+   say('Carte Chance : « <b>Joyeux anniversaire</b> », +150 $.'); await wait(1800,r);
+   money(st,'L',150); await wait(1000,r);
+   await endTurn(st,'L','Z',r);
  }},
-{n:'Carte Question',who:'Z',
- title:'Zoé tombe chez Noah',
- text:function(){return '<p>Zoé fait 1 + 5 = 6 et arrive sur <b>Gétaz Miauton</b>, l\'entreprise de Noah. Elle doit répondre à une <b>Carte Question</b>.</p><table class="out"><tr><td>Zoé répond juste</td><td>elle ne paie rien.</td></tr><tr><td>Zoé se trompe</td><td>elle paie les frais du titre à Noah : 150 $.</td></tr></table>';},
- lp:'La question vient des modules choisis par l\'enseignant. Les frais sont écrits sur la carte du titre ; l\'appli les affiche aussi.',
- elp:'La question vient des modules choisis par l\'enseignant. L\'appli calcule les frais et fera le paiement.',
- rule:'Chrono : 60 s (120 s pour les questions de calcul). Groupe complet : frais doublés.',
- apply:function(st){st.pos.Z=6;},
+{n:'Tour 1 · Zoé',who:'Z',title:'Zoé tombe chez Noah',
+ text:'<p>Zoé fait <b>6</b> et arrive sur <b>Gétaz Miauton</b>, l\'entreprise de Noah : <b>Carte Question</b>. Noah a 5 secondes pour répondre à sa place, sur son propre téléphone. Il répond juste : Zoé lui paie les frais, <b>150 $</b>.</p>',
+ lp:'Zoé donne 150 $ en billets à Noah.',
+ elp:'L\'appli passe 150 $ de Zoé à Noah.',
+ apply:function(st){st.pos.Z=6;st.money.Z-=150;st.money.N+=150;st.turn='N';},
  play:async function(st,r){
-   focus(null); phones([{id:'Z',html:home('Z',st,{roll:'tap'})},{id:'N',html:home('N',st,{})}]);
-   say('Zoé touche <b>Lancer les dés</b>.'); await wait(1000,r);
-   await roll(1,5,r); say('Zoé fait <b>6</b>.'); focus(3,1.5);
-   await walk('Z',6,st,r); hl(6);
-   phones([{id:'Z',html:home('Z',st,{dice:[1,5],land:'Gétaz Miauton',msg:'Gétaz Miauton appartient à Noah : touche « Carte Question ». Si tu te trompes, tu lui verses 150 $.',btn:'<div class="ap-btn tap" style="margin-top:8px;background:#0E7C86;color:#fff;border-color:#0E7C86">Carte Question</div>'})},{id:'N',html:home('N',st,{dice:[1,5],land:'Gétaz Miauton',msg:'Zoé est sur <b>Gétaz Miauton</b>. C\'est ton entreprise : tu pourras répondre à sa place.'})}]);
-   say('Gétaz Miauton est à <b>Noah</b> : Zoé doit tirer une <b>Carte Question</b>.');
- }},
-{n:'Le propriétaire répond',who:'N',
- title:'Noah répond à la place de Zoé',
- text:function(){return '<p>Quand Zoé tire la Carte Question, Noah a <b>5 secondes</b> pour toucher « Je réponds à sa place » sur <b>son</b> téléphone. Il le fait : la question s\'ouvre chez lui. Pas besoin d\'échanger les téléphones.</p><table class="out"><tr><td>Noah répond juste</td><td>Zoé lui paie les frais : 150 $.</td></tr><tr><td>Noah se trompe</td><td>Noah verse 100 $ à Zoé.</td></tr></table>';},
- lp:'Zoé donne 150 $ en billets à Noah. Le banquier n\'intervient pas : c\'est un paiement entre joueurs.',
- elp:'L\'appli fait le paiement toute seule. Pour une réponse libre (sans propositions), les autres joueurs votent juste ou faux.',
- rule:'Si le propriétaire ne prend pas la question, elle s\'affiche chez le joueur qui est sur la case.',
- apply:function(st){st.money.Z-=150;st.money.N+=150;st.turn='N';},
- play:async function(st,r){
-   hl(6); focus(6,1.7);
-   phones([{id:'Z',html:'<div class="ap" style="position:relative">'+head('Z',st)+'<div class="ap-body"><div class="ap-card" style="text-align:center;padding:26px 14px"><div class="ax" style="font-size:52px;font-weight:800;color:#0E7C86">5</div><p class="ap-msg">Noah (propriétaire) peut répondre à ta place. Sinon, la question s\'affiche ici.</p></div></div></div>'},{id:'N',html:home('N',st,{overlay:'<div class="shade"></div><div class="offer"><h3>Zoé est sur Gétaz Miauton</h3><p>C\'est ton entreprise. Réponds à sa place : juste, elle te verse 150 $ ; faux, tu lui verses 100 $.</p><div class="n">5 s</div><div class="ap-btn teal tap">Je réponds à sa place</div><div class="ap-btn">Laisser Zoé répondre</div></div>'})}]);
-   say('Zoé touche <b>Carte Question</b>. Noah reçoit l\'offre sur son téléphone.');
-   for(var n=4;n>=3;n--){await wait(900,r);phones(PHONES.map(function(p){return {id:p.id,flash:false,html:p.html.replace(/>\d( s)?<\/div>/,'>'+n+'$1</div>')};}));}
-   await wait(800,r);
-   say('Noah touche <b>Je réponds à sa place</b>.'); await wait(900,r);
+   phones([{id:'Z',html:home('Z',st,{roll:'tap'})},{id:'N',html:home('N',st,{})}]);
+   await turn(st,'Z',1,5,r);
+   phones([{id:'Z',html:homeMsg('Z',st,[1,5],'Gétaz Miauton','Gétaz Miauton appartient à Noah : touche « Carte Question ». Si tu te trompes, tu lui verses 150 $.',btnTap('Carte Question','#0E7C86'))},{id:'N',html:offerScreen('N',st,'Zoé','Gétaz Miauton',150)}]);
+   say('Chez un concurrent : <b>Carte Question</b>. Noah peut répondre à la place de Zoé.'); await wait(2400,r);
    var base={who:'Noah répond',pill:'Le propriétaire répond',q:QFIFO.q,ch:QFIFO.ch};
-   phones([{id:'Z',html:'<div class="ap">'+head('Z',st)+'<div class="ap-body"><div class="ap-card" style="text-align:center;padding:26px 14px"><div class="ax" style="font-size:40px;font-weight:800;color:#0E7C86">…</div><p class="ap-msg">Noah répond à ta place sur son téléphone.</p></div></div></div>'},{id:'N',html:qScreen(base)}]);
-   say('La question s\'affiche chez <b>Noah</b>.'); await wait(2600,r);
-   phones([PHONES[0],{id:'N',html:qScreen(Object.assign({},base,{sec:41,state:{A:'sel'}}))}],true); await wait(900,r);
-   phones([PHONES[0],{id:'N',html:qScreen(Object.assign({},base,{sec:41,state:{A:'good'},res:['ok','Réponse juste ! Zoé te verse 150 $ de frais logistiques.']}))}]);
-   say('Noah répond juste.'); await wait(1300,r);
-   phones([{id:'Z',html:'<div class="ap">'+head('Z',st)+'<div class="ap-body"><div class="res ko">Noah a répondu juste : Zoé lui verse 150 $ de frais logistiques.</div><div class="ap-btn dark">Retour au plateau</div></div></div>'},PHONES[1]]);
-   pay(st,'Z','N',150); say(lp()?'Zoé donne <b>150 $</b> en billets à Noah.':'L\'appli passe <b>150 $</b> du compte de Zoé à celui de Noah.');
-   await wait(2600,r); hl(null); st.turn='N'; hud(st);
-   phones([{id:'N',html:home('N',st,{roll:'tap'})},{id:'L',html:home('L',st,{})}]);
-   say('Au tour de <b>Noah</b>.');
+   phones([{id:'Z',html:waitScreen('Z',st,'Noah répond à ta place sur son téléphone.')},{id:'N',html:qScreen(base)}]); await wait(1800,r);
+   phones([PHONES[0],{id:'N',html:qScreen(Object.assign({},base,{sec:44,state:{A:'good'},res:['ok','Réponse juste ! Zoé te verse 150 $.']}))}]);
+   say('Noah répond juste : Zoé lui paie <b>150 $</b>.'); money(st,'Z',-150); setTimeout(function(){money(st,'N',150);},400); await wait(1800,r);
+   await endTurn(st,'Z','N',r,'Fin du tour : on revient à <b>Noah</b>. 1er tour de table terminé.');
  }},
-{n:'Battle',who:'N',
- title:'Battle : Noah défie Lina',
- text:function(){return '<p>Noah fait 5 + 6 = 11 et arrive sur la case <b>Battle 150 $</b>. Il choisit son adversaire : Lina. Les deux téléphones comptent « Prêts ? 3, 2, 1, OK ! », puis la même question s\'affiche chez les deux.</p><p>Le premier qui touche la bonne réponse gagne <b>150 $</b>.</p>';},
- lp:'Noah se trompe, Lina trouve : Noah donne 150 $ en billets à Lina.',
- elp:'Noah se trompe, Lina trouve : l\'appli passe 150 $ de Noah à Lina.',
- rule:'Une mauvaise réponse bloque ce joueur. Personne en 30 s : chacun verse 100 $ à la banque. Case Battle 100 $ : on défie le joueur assis à sa droite.',
+{n:'Tour 2 · Noah',who:'N',title:'Noah fait un Battle',
+ text:'<p>Noah fait <b>11</b> et arrive sur <b>Battle 150 $</b>. Il défie Lina. Sur les deux téléphones : « 3, 2, 1, OK ! » puis la même question. Lina touche la bonne réponse la première : elle gagne <b>150 $</b>.</p>',
+ lp:'Noah donne 150 $ en billets à Lina.',
+ elp:'L\'appli passe 150 $ de Noah à Lina.',
  apply:function(st){st.pos.N=17;st.money.N-=150;st.money.L+=150;st.turn='L';},
  play:async function(st,r){
-   focus(null); phones([{id:'N',html:home('N',st,{roll:'tap'})},{id:'L',html:home('L',st,{})}]);
-   say('Noah touche <b>Lancer les dés</b>.'); await wait(1000,r);
-   await roll(5,6,r); say('Noah fait <b>11</b>.'); focus(12,1.45);
-   await walk('N',11,st,r); hl(17);
-   phones([{id:'N',html:home('N',st,{dice:[5,6],land:'Battle',msg:'Battle 150 $ : touche « Battle » et défie le joueur de ton choix.',btn:'<div class="ap-btn tap" style="margin-top:8px;background:#B83E58;color:#fff;border-color:#B83E58">Battle · 150 $</div>'})},{id:'L',html:home('L',st,{dice:[5,6],land:'Battle',msg:'Noah est sur <b>Battle</b>.'})}]);
-   say('Case <b>Battle 150 $</b> : Noah défie <b>Lina</b>.'); await wait(2200,r);
-   var vs='<div class="vs">Noah <small>vs</small> Lina</div>';
-   function bs(inner){return '<div class="aq t"><div class="aq-top"><span class="bk">‹</span><span class="t ax">Battle · 150 $</span></div>'+vs+inner+'</div>';}
-   var seq=[['Prêts ?','w'],['3',''],['2',''],['1',''],['OK !','w']];
-   for(var k=0;k<seq.length;k++){var cd=bs('<div class="cd"><b class="'+seq[k][1]+'">'+seq[k][0]+'</b><span>Prépare-toi : la question arrive. Le premier qui touche la bonne réponse gagne.</span></div>');phones([{id:'N',html:cd,flash:false},{id:'L',html:cd,flash:false}]);say('Compte à rebours sur les deux téléphones : <b>'+seq[k][0]+'</b>');await wait(k===0?1500:900,r);}
-   function q(state,res,extra){return bs('<div class="aq-sheet"><div class="aq-q">'+QEUR.q+'</div>'+QEUR.ch.map(function(c,k){var L='ABC'.charAt(k);return '<div class="ch'+(state[L]?' '+state[L]:'')+'"><i>'+L+'</i><span>'+c+'</span></div>';}).join('')+(res?'<div class="res '+res[0]+'">'+res[1]+'</div>':'')+(extra||'')+'</div>');}
-   phones([{id:'N',html:q({})},{id:'L',html:q({})}]); say('La même question s\'affiche chez les deux.'); await wait(2400,r);
-   phones([{id:'N',html:q({A:'bad'},['ko','Raté : tu ne peux plus répondre. Lina peut encore trouver…'])},{id:'L',html:q({})}]); say('Noah touche <b>A</b> : faux. Il est bloqué.'); await wait(2000,r);
-   phones([PHONES[0],{id:'L',html:q({B:'sel'})}]); await wait(700,r);
-   var fin=q({B:'good'},['ok','Lina gagne le Battle : Noah lui verse 150 $.'],'<div style="font-size:12.5px;opacity:.8">'+(lp()?'Le banquier fait les paiements.':'L\'appli fait le paiement.')+'</div>');
-   phones([{id:'N',html:fin},{id:'L',html:fin}]); say('Lina touche <b>B</b> : juste ! Elle gagne le Battle.');
-   pay(st,'N','L',150); await wait(2600,r);
-   hl(null); st.turn='L'; hud(st); phones([{id:'N',html:home('N',st,{})},{id:'L',html:home('L',st,{roll:'tap'})}]);
-   say('Au tour de <b>Lina</b>.');
+   phones([{id:'N',html:home('N',st,{roll:'tap'})},{id:'L',html:home('L',st,{})}]);
+   await turn(st,'N',5,6,r,13);
+   say('Case <b>Battle 150 $</b> : Noah défie Lina.'); await wait(1200,r);
+   await battleFx(r,'Noah','Lina',150,QEUR,'N','L');
+   money(st,'N',-150); setTimeout(function(){money(st,'L',150);},400); await wait(1600,r);
+   await endTurn(st,'N','L',r);
  }},
-{n:'Quarantaine',who:'L',
- title:'Lina part en Zone quarantaine',
- text:function(){return '<p>Lina fait 1 + 2 = 3 et arrive sur la <b>Zone quarantaine</b>. Elle reste bloquée : à son prochain tour, elle doit répondre juste à une question pour sortir.</p>';},
- lp:'Lina pose son pion dans la Zone quarantaine. L\'appli le sait et lui proposera la question au bon moment.',
+{n:'Tour 2 · Lina',who:'L',title:'Lina part en quarantaine',
+ text:'<p>Lina fait <b>3</b> et arrive dans la <b>Zone quarantaine</b>. À son prochain tour, elle devra répondre juste à une question pour sortir.</p>',
+ lp:'Lina pose son pion dans la Zone quarantaine.',
  elp:'Le pion entre tout seul dans la Zone quarantaine.',
- rule:'Après 2 échecs, on peut payer 200 $ pour sortir. La quarantaine dure 3 tours au maximum.',
  apply:function(st){st.pos.L=10;st.quar.L=1;st.turn='Z';},
  play:async function(st,r){
-   focus(null); phones([{id:'L',html:home('L',st,{roll:'tap'})}]);
-   say('Lina touche <b>Lancer les dés</b>.'); await wait(1000,r);
-   await roll(1,2,r); say('Lina fait <b>3</b>.'); focus(9,1.5);
-   await walk('L',3,st,r); hl(10); st.quar.L=1; hud(st);
-   phones([{id:'L',html:home('L',st,{dice:[1,2],land:'Zone quarantaine',msg:'Tu entres en Zone quarantaine. À ton prochain tour, réponds juste à une question pour sortir.'})}]);
-   say('<b>Zone quarantaine</b> : Lina est bloquée.'); await wait(2600,r);
-   hl(null); st.turn='Z'; hud(st); phones([{id:'L',html:home('L',st,{})},{id:'Z',html:home('Z',st,{roll:'tap'})}]);
-   say('Au tour de <b>Zoé</b>.');
+   phones([{id:'L',html:home('L',st,{roll:'tap'})}]);
+   await turn(st,'L',1,2,r);
+   st.quar.L=1; hud(st);
+   phones([{id:'L',html:homeMsg('L',st,[1,2],'Zone quarantaine','Tu entres en Zone quarantaine. À ton prochain tour, réponds juste à une question pour sortir.')}]);
+   say('<b>Zone quarantaine</b> : Lina est bloquée.'); await wait(2000,r);
+   await endTurn(st,'L','Z',r);
  }},
-{n:'Enchères',who:'Z',
- title:'Zoé refuse : les enchères',
- text:function(){return '<p>Zoé fait 2 + 3 = 5 et arrive sur <b>Firmenich</b>, une entreprise libre à 150 $. Elle ne veut pas l\'acheter : Firmenich part <b>aux enchères</b>. Chacun peut proposer un prix ; le plus offrant l\'emporte.</p><p>Noah offre <b>170 $</b> et gagne l\'enchère.</p>';},
- lp:'Lina, la banquière, mène les enchères à voix haute, même en quarantaine. Noah lui donne 170 $ en billets ; elle touche « Vendre à Noah » avec le prix de l\'enchère.',
- elp:'L\'enchère se fait dans l\'appli : chacun propose son prix sur son téléphone, l\'appli vend le titre au plus offrant.',
- rule:'Aux enchères, le prix peut être plus bas ou plus haut que le prix du plateau.',
+{n:'Tour 2 · Zoé',who:'Z',title:'Zoé refuse : enchères',
+ text:'<p>Zoé fait <b>5</b> et arrive sur <b>Firmenich</b>, libre, 150 $. Elle ne l\'achète pas : l\'entreprise part <b>aux enchères</b>. Noah offre <b>170 $</b> et l\'emporte.</p>',
+ lp:'La banquière mène l\'enchère ; Noah lui donne 170 $ en billets.',
+ elp:'Chacun propose son prix sur son téléphone ; l\'appli vend au plus offrant.',
  apply:function(st){st.pos.Z=11;st.money.N-=170;st.own[11]='N';st.turn='N';},
  play:async function(st,r){
-   focus(null); phones([{id:'Z',html:home('Z',st,{roll:'tap'})},{id:'N',html:home('N',st,{})}]);
-   say('Zoé touche <b>Lancer les dés</b>.'); await wait(1000,r);
-   await roll(2,3,r); say('Zoé fait <b>5</b>.'); focus(9,1.5);
-   await walk('Z',5,st,r); hl(11);
-   phones([{id:'Z',html:home('Z',st,{dice:[2,3],land:'Firmenich',msg:'Firmenich est libre : achète-la au banquier pour 150 $. Sinon, elle part aux enchères.'})},{id:'N',html:home('N',st,{dice:[2,3],land:'Firmenich',msg:'Zoé est sur <b>Firmenich</b>.'})}]);
-   say('<b>Firmenich</b> est libre (150 $). Zoé ne l\'achète pas.'); await wait(2400,r);
-   var auc=function(who){return home(who,st,{top:'<div class="ap-card"><div class="ap-sec" style="margin:0 0 6px">Enchères · Firmenich</div><div class="ap-row"><div class="ap-btn">150 $</div><div class="ap-btn yel'+(who==='N'?' tap':'')+'">170 $</div></div><p class="ap-msg">Plus haute offre : <b>Noah · 170 $</b></p></div>'+titleCard(11)});};
+   phones([{id:'Z',html:home('Z',st,{roll:'tap'})},{id:'N',html:home('N',st,{})}]);
+   await turn(st,'Z',2,3,r);
+   say('Firmenich est libre, mais Zoé ne l\'achète pas : <b>enchères</b>.'); await wait(1500,r);
+   var auc=function(who){return home(who,st,{top:'<div class="ap-card"><div class="ap-sec" style="margin:0 0 6px">Enchères · Firmenich</div><div class="ap-row"><div class="ap-btn">150 $</div><div class="ap-btn yel'+(who==='N'?' tap':'')+'">170 $</div></div><p class="ap-msg">Plus haute offre : <b>Noah · 170 $</b></p></div>'});};
    phones([{id:'Z',html:auc('Z')},{id:'N',html:auc('N')}]);
-   say('Enchères : Noah offre <b>170 $</b>, personne ne va plus haut.'); await wait(2600,r);
-   pay(st,'N',null,170); st.own[11]='N'; paintOwners(st); await wait(800,r);
-   phones([{id:'Z',html:home('Z',st,{top:'<div class="ap-toast">Firmenich est maintenant chez <b>Noah</b>.</div>'})},{id:'N',html:home('N',st,{top:'<div class="ap-toast">Nouveau titre : <b>Firmenich</b> (170 $)</div>'+titleCard(11)})}]);
-   say('Firmenich appartient à <b>Noah</b>.'); await wait(2400,r);
-   hl(null); st.turn='N'; hud(st); phones([{id:'N',html:home('N',st,{roll:'tap'})},{id:'Z',html:home('Z',st,{})}]);
-   say('Au tour de <b>Noah</b>.');
+   say('Noah offre <b>170 $</b>, personne ne va plus haut.'); await wait(2000,r);
+   money(st,'N',-170); st.own[11]='N'; paintOwners(st); await wait(1200,r);
+   await endTurn(st,'Z','N',r,'Fin du tour : 2e tour de table terminé.');
  }},
-{n:'Stockage temporaire',who:'N',
- title:'Noah passe son prochain tour',
- text:function(){return '<p>Noah fait 2 + 1 = 3 et arrive sur <b>Stockage temporaire</b>. Rien à payer, mais il devra laisser passer son prochain tour.</p>';},
- lp:'L\'appli s\'en souvient : au prochain tour, elle passe directement au joueur suivant.',
- elp:'L\'appli s\'en souvient : au prochain tour, elle passe directement au joueur suivant.',
- rule:'Sur une case sans action, le tour se termine tout seul après 10 s.',
+{n:'Tour 3 · Noah',who:'N',title:'Noah au Stockage temporaire',
+ text:'<p>Noah fait <b>3</b> et arrive sur <b>Stockage temporaire</b> : rien à payer, mais il passera son prochain tour.</p>',
+ lp:'L\'appli s\'en souvient : à son prochain tour, elle passe au joueur suivant.',
+ elp:'L\'appli s\'en souvient : à son prochain tour, elle passe au joueur suivant.',
  apply:function(st){st.pos.N=20;st.skip.N=1;st.turn='L';},
  play:async function(st,r){
-   focus(null); phones([{id:'N',html:home('N',st,{roll:'tap'})}]);
-   say('Noah touche <b>Lancer les dés</b>.'); await wait(1000,r);
-   await roll(2,1,r); say('Noah fait <b>3</b>.'); focus(19,1.5);
-   await walk('N',3,st,r); hl(20); st.skip.N=1;
-   phones([{id:'N',html:home('N',st,{dice:[2,1],land:'Stockage temporaire',msg:'Stockage temporaire : tu passeras ton prochain tour.',btn:'<div style="margin-top:8px;font-size:12.5px;text-align:center;color:#5A606A">Fin du tour automatique dans <b>10 s</b></div>'})}]);
-   say('<b>Stockage temporaire</b> : Noah passera son prochain tour.'); await wait(2800,r);
-   hl(null); st.turn='L'; hud(st); phones([{id:'N',html:home('N',st,{})},{id:'L',html:home('L',st,{})}]);
-   say('Au tour de <b>Lina</b>, qui est en quarantaine.');
+   phones([{id:'N',html:home('N',st,{roll:'tap'})}]);
+   await turn(st,'N',2,1,r);
+   phones([{id:'N',html:homeMsg('N',st,[2,1],'Stockage temporaire','Tu passeras ton prochain tour.')}]);
+   say('<b>Stockage temporaire</b> : Noah passera son prochain tour.'); await wait(1800,r);
+   await endTurn(st,'N','L',r);
  }},
-{n:'Sortir de quarantaine',who:'L',
- title:'Lina sort de quarantaine',
- text:function(){return '<p>C\'est le tour de Lina, en quarantaine. L\'appli lui propose une question pour sortir. Elle répond juste : elle est libre ! Elle lance alors les dés : 2 + 2 = 4, jusqu\'à <b>Brenntag</b>.</p>';},
- lp:'Brenntag est libre : Lina peut l\'acheter à la banque, donc à elle-même, en payant 250 $ de son argent dans la caisse de la banque.',
- elp:'Brenntag est libre : l\'appli lui propose de l\'acheter 250 $.',
- rule:'Mauvaise réponse : elle reste en quarantaine et réessaie au tour suivant.',
- apply:function(st){st.quar.L=0;st.pos.L=14;},
+{n:'Tour 3 · Lina',who:'L',title:'Lina sort de quarantaine',
+ text:'<p>Lina est en quarantaine : l\'appli lui pose une question. Elle répond juste, elle sort, et lance les dés : <b>4</b>, jusqu\'à <b>Brenntag</b>, qu\'elle achète <b>250 $</b>.</p>',
+ lp:'Lina est aussi la banquière : elle paie 250 $ de son argent dans la caisse de la banque.',
+ elp:'L\'appli fait le paiement.',
+ apply:function(st){st.quar.L=0;st.pos.L=14;st.money.L-=250;st.own[14]='L';st.turn='Z';},
  play:async function(st,r){
-   hl(10); focus(10,1.6);
+   st.turn='L'; hud(st); hl(10); focus(10,1.5); phase(3);
    var base={who:'Lina répond',pill:'Sortir de quarantaine',q:QBL.q,ch:QBL.ch,cls:'k',title:'Zone quarantaine'};
-   phones([{id:'L',html:home('L',st,{top:'<div class="ap-big k" style="background:#B3261E"><span class="ic">?</span><span><b class="ax">Quarantaine</b><span>Réponds juste pour sortir</span></span></div>'})}]);
-   say('Lina est en quarantaine : elle touche <b>Quarantaine</b>.'); await wait(1600,r);
-   phones([{id:'L',html:qScreen(base)}]); say('Une question s\'affiche.'); await wait(2400,r);
-   phones([{id:'L',html:qScreen(Object.assign({},base,{sec:37,state:{C:'good'},res:['ok','Réponse juste ! Tu sors de quarantaine.'],after:'<div class="ap-btn yel tap">J\'ai compris : je lance les dés</div>'}))}]);
-   say('Juste ! Lina sort de quarantaine.'); st.quar.L=0; hud(st); await wait(2200,r);
-   phones([{id:'L',html:home('L',st,{roll:'tap'})}]); say('Lina lance les dés.'); await wait(900,r);
-   await roll(2,2,r); say('Lina fait <b>4</b>.'); focus(12,1.5);
-   await walk('L',4,st,r); hl(14);
-   phones([{id:'L',html:home('L',st,{dice:[2,2],land:'Brenntag',msg:lp()?'Brenntag est libre : achète-la au banquier pour 250 $. Sinon, elle part aux enchères.':'Brenntag est libre. Tu peux l\'acheter 250 $.'})}]);
-   say('Lina arrive sur <b>Brenntag</b>.');
+   phones([{id:'L',html:qScreen(base)}]); say('Question pour sortir de quarantaine.'); await wait(1800,r);
+   phones([{id:'L',html:qScreen(Object.assign({},base,{sec:37,state:{C:'good'},res:['ok','Juste ! Tu sors de quarantaine : lance les dés.']}))}]);
+   say('Juste : Lina sort et <b>lance les dés</b>.'); st.quar.L=0; hud(st); await wait(1600,r); hl(null);
+   await turn(st,'L',2,2,r);
+   money(st,'L',-250); st.own[14]='L'; paintOwners(st);
+   phones([{id:'L',html:home('L',st,{top:'<div class="ap-toast">Nouveau titre : <b>Brenntag</b></div>'+titleCard(14)})}]);
+   say('Brenntag est libre : Lina l\'achète <b>250 $</b>.'); await wait(1600,r);
+   await endTurn(st,'L','Z',r);
  }},
-{n:'Fin de partie',who:null,
- title:'La fin de la partie',
- text:function(st){
-   var f=fortune(st);
-   return '<p>Le temps est écoulé. On calcule la fortune de chacun : <b>argent + prix d\'achat des titres</b>.</p><table class="out">'+f.map(function(x,k){return '<tr><td>'+(k+1)+'. '+P[x.id].nom+'</td><td>'+fmt(x.m)+' $ + titres '+fmt(x.t)+' $ = <b>'+fmt(x.m+x.t)+' $</b></td></tr>';}).join('')+'</table>';
- },
- lp:'Le banquier touche « Terminer la partie ». Chacun compte ses billets et ajoute le prix de ses titres. Tous les téléphones proposent le PDF des questions de la partie, pour réviser.',
- elp:'L\'enseignant ou l\'appli termine la partie : le classement s\'affiche tout seul, avec le PDF des questions de la partie pour réviser.',
- rule:'Les titres comptent au prix d\'achat du plateau (Firmenich : 150 $, même si Noah l\'a payée 170 $).',
+{n:'Tour 3 · Zoé',who:'Z',title:'Zoé achète Conforama',
+ text:'<p>Zoé fait <b>8</b> et arrive sur <b>Conforama</b>, libre : elle l\'achète <b>150 $</b>. Le 3e tour de table est terminé : chacun a joué 3 fois.</p>',
+ lp:'Zoé donne 150 $ en billets à la banquière.',
+ elp:'L\'appli fait le paiement.',
+ apply:function(st){st.pos.Z=19;st.money.Z-=150;st.own[19]='Z';st.turn='N';},
+ play:async function(st,r){
+   phones([{id:'Z',html:home('Z',st,{roll:'tap'})}]);
+   await turn(st,'Z',3,5,r,16);
+   money(st,'Z',-150); st.own[19]='Z'; paintOwners(st);
+   phones([{id:'Z',html:home('Z',st,{top:'<div class="ap-toast">Nouveau titre : <b>Conforama</b></div>'+titleCard(19)})}]);
+   say('Conforama est libre : Zoé l\'achète <b>150 $</b>.'); await wait(1600,r);
+   await endTurn(st,'Z','N',r,'Fin du 3e tour de table : <b>chacun a joué 3 fois</b>.');
+ }},
+{n:'Fin',who:null,title:'La fin de la partie',
+ text:function(st){var f=fortune(st);return '<p>Le temps est écoulé. La partie s\'arrête à la <b>fin d\'un tour de table</b> : tout le monde a joué le même nombre de fois. Fortune = <b>argent + prix d\'achat des titres</b>.</p><table class="out">'+f.map(function(x,k){return '<tr><td>'+(k+1)+'. '+P[x.id].nom+'</td><td>'+fmt(x.m)+' $ + titres '+fmt(x.t)+' $ = <b>'+fmt(x.m+x.t)+' $</b></td></tr>';}).join('')+'</table>';},
+ lp:'Chacun compte ses billets et ajoute le prix de ses titres. Tous les téléphones proposent le PDF des questions de la partie.',
+ elp:'L\'appli affiche le classement et le PDF des questions de la partie.',
  apply:function(st){st.turn=null;},
  play:async function(st,r){
-   hl(null); focus(null); st.turn=null; hud(st);
+   hl(null); focus(null); st.turn=null; hud(st); phase(null);
    var f=fortune(st);
-   var scr=function(id){return '<div class="ap">'+head(id,st)+'<div class="ap-body"><div class="ap-card" style="text-align:center"><div class="ax" style="font-size:22px;font-weight:800">Partie terminée</div><p class="ap-msg">'+(lp()?'Comptez vos billets et ajoutez le prix de vos titres.':'Classement par fortune')+'</p></div>'+(MODE==='elp'||id==='L'?f.map(function(x,k){return '<div class="rank'+(k?'':' first')+'"><span class="n">'+(k+1)+'</span><i style="background:'+P[x.id].hex+'"></i>'+P[x.id].nom+'<b>'+fmt(x.m+x.t)+' $</b></div>';}).join(''):'')+'<div class="ap-btn yel">Télécharger le PDF des questions</div></div></div>';};
+   var scr=function(id){return '<div class="ap">'+head(id,st)+'<div class="ap-body"><div class="ap-card" style="text-align:center"><div class="ax" style="font-size:22px;font-weight:800">Partie terminée</div><p class="ap-msg">Classement par fortune</p></div>'+f.map(function(x,k){return '<div class="rank'+(k?'':' first')+'"><span class="n">'+(k+1)+'</span><i style="background:'+P[x.id].hex+'"></i>'+P[x.id].nom+'<b>'+fmt(x.m+x.t)+' $</b></div>';}).join('')+'<div class="ap-btn yel">Télécharger le PDF des questions</div></div></div>';};
    phones([{id:'L',html:scr('L')},{id:'N',html:scr('N')}]);
-   say('Partie terminée !'); await wait(1600,r);
-   var w=f[0].id; ORDER.forEach(function(k){PW[k].z=0;});
-   await frames(1600,function(p){PW[w].z=Math.abs(Math.sin(p*Math.PI*3))*120;billboard();},r);
+   say('Partie terminée !'); await wait(1200,r);
+   var w=f[0].id; await frames(1600,function(p){PW[w].z=Math.abs(Math.sin(p*Math.PI*3))*120;billboard();},r);
    say('<b>'+P[w].nom+'</b> gagne avec '+fmt(f[0].m+f[0].t)+' $.');
  }}
 ];
+
+/* ================= Chapitre 2 : les cases ================= */
+function demo(pos,own){var st=fresh();st.pos.N=pos;st.pos.L=pos;st.pos.Z=pos;st.on={N:1,L:0,Z:0};st.turn='N';Object.assign(st.own,own||{});return st;}
+var CASES2=[
+{n:'GO',cases:[0],title:'GO : le départ',
+ does:'Tous les pions partent d\'ici. <b>Chaque fois que ton pion passe sur GO ou s\'y arrête, tu touches 200 $.</b>',
+ rules:['Livraison express et certaines cartes Chance t\'envoient sur GO <b>sans</b> les 200 $.','Carte « Contrat longue durée » : 400 $ au lieu de 200 $.'],
+ lp:'Le banquier te donne 200 $ en billets ; l\'appli te le rappelle.',
+ elp:'L\'appli te verse les 200 $ toute seule.',
+ setup:function(){return demo(37);},
+ play:async function(st,r){
+   focus(39,1.4); phones([{id:'N',html:home('N',st,{roll:'tap'})}]);
+   await roll(2,2,r); say('Noah fait <b>4</b> : il passe par <b>GO</b>.');
+   await walk('N',3,st,r); hl(0); money(st,'N',200); say('<b>GO</b> : +200 $.'); await wait(900,r);
+   await walk('N',1,st,r);
+   phones([{id:'N',html:homeMsg('N',st,[2,2],'CFF Cargo','',lp()?'<div class="ap-toast" style="margin-top:8px">Passage par GO : le banquier te verse <b>200 $</b>.</div>':'<div class="ap-toast" style="margin-top:8px">Passage par GO : <b>+200 $</b>.</div>')}]);
+ }},
+{n:'Entreprise libre',cases:[6],title:'Une entreprise libre',
+ does:'Personne ne la possède : <b>tu peux l\'acheter</b> au prix écrit sur la case. Sinon, elle part <b>aux enchères</b> : chacun propose un prix, le plus offrant l\'achète.',
+ rules:['Sur la carte du titre : prix, frais logistiques, valeur hypothécaire.','Si tu as toutes les entreprises d\'une couleur (groupe complet), tes frais sont doublés.','Sans argent, tu peux hypothéquer un titre : la banque te verse sa valeur hypothécaire.'],
+ lp:'Tu paies le banquier en billets ; il touche « Vendre à … » et te donne la carte du titre.',
+ elp:'Tu touches « Acheter » : l\'appli fait le paiement.',
+ setup:function(){return demo(2);},
+ play:async function(st,r){
+   focus(5,1.5); phones([{id:'N',html:home('N',st,{roll:'tap'})}]);
+   await roll(1,3,r); await walk('N',4,st,r); hl(6); say('<b>Gétaz Miauton</b> est libre : Noah peut l\'acheter 300 $.');
+   phones([{id:'N',html:homeMsg('N',st,[1,3],'Gétaz Miauton',lp()?'Gétaz Miauton est libre : achète-la au banquier pour 300 $. Sinon, elle part aux enchères.':'Gétaz Miauton est libre.',lp()?'':'<div class="ap-row" style="margin-top:8px"><div class="ap-btn yel tap">Acheter · 300 $</div><div class="ap-btn">Enchères</div></div>')}]);
+   await wait(2200,r); money(st,'N',-300); st.own[6]='N'; paintOwners(st);
+   phones([{id:'N',html:home('N',st,{top:'<div class="ap-toast">Nouveau titre : <b>Gétaz Miauton</b></div>'+titleCard(6)})}]);
+   say('Achetée : la bande à la couleur de Noah montre qu\'elle est à lui.');
+ }},
+{n:'Entreprise d\'un concurrent',cases:[11],title:'L\'entreprise d\'un concurrent',
+ does:'Elle appartient à un autre joueur : <b>tu tires une Carte Question</b>. Le propriétaire a <b>5 secondes</b> pour répondre à ta place, sur son téléphone.',
+ table:[['Tu réponds juste','tu ne paies rien.'],['Tu te trompes','tu paies les frais du titre au propriétaire.'],['Le propriétaire répond juste','tu lui paies les frais.'],['Le propriétaire se trompe','il te verse 100 $.']],
+ rules:['Groupe complet : frais doublés. Titre hypothéqué : rien à payer.','Chrono : 60 s (120 s pour les questions de calcul).'],
+ lp:'Les billets passent de main en main ; l\'appli affiche le montant.',
+ elp:'L\'appli fait le paiement. Réponse libre : les autres joueurs votent juste ou faux.',
+ setup:function(){var s=demo(8,{11:'L'});s.on.L=1;s.pos.L=14;return s;},
+ play:async function(st,r){
+   focus(10,1.5); phones([{id:'N',html:home('N',st,{roll:'tap'})},{id:'L',html:home('L',st,{})}]);
+   await roll(1,2,r); await walk('N',3,st,r); hl(11);
+   say('<b>Firmenich</b> est à Lina : Noah tire une <b>Carte Question</b>.');
+   phones([{id:'N',html:homeMsg('N',st,[1,2],'Firmenich','Firmenich appartient à Lina : touche « Carte Question ». Si tu te trompes, tu lui verses 100 $.',btnTap('Carte Question','#0E7C86'))},{id:'L',html:offerScreen('L',st,'Noah','Firmenich',100)}]);
+   await wait(2600,r);
+   var base={who:'Noah répond',q:QFIFO.q,ch:QFIFO.ch};
+   phones([{id:'N',html:qScreen(base)},{id:'L',html:waitScreen('L',st,'Noah répond lui-même.')}]); say('Lina laisse Noah répondre.'); await wait(1800,r);
+   phones([{id:'N',html:qScreen(Object.assign({},base,{sec:33,state:{B:'bad'},res:['ko','Faux : tu verses 100 $ de frais logistiques à Lina.']}))},PHONES[1]]);
+   say('Noah se trompe : il paie les frais à Lina, <b>100 $</b>.'); money(st,'N',-100);
+ }},
+{n:'Service',cases:[5,12,15,25,35],title:'Un service complémentaire',
+ does:'Port maritime, Dédouanement, Terminal conteneurs, Centre courrier, Transbordement. Libre : <b>tu peux l\'acheter</b>. Chez un concurrent : <b>tu paies directement</b>, sans question.',
+ table:[['1 service','50 $'],['2 services','100 $'],['3 services','150 $'],['4 services','200 $'],['5 services','250 $']],
+ rules:['Le montant dépend du nombre de services que possède le propriétaire.','Un service ne s\'hypothèque pas.'],
+ lp:'L\'appli te dit combien payer ; tu donnes les billets au propriétaire.',
+ elp:'L\'appli fait le paiement.',
+ setup:function(){var s=demo(9,{12:'Z',5:'Z'});s.on.Z=1;s.pos.Z=20;return s;},
+ play:async function(st,r){
+   hlMany(this.cases); focus(null); say('Les <b>5 services complémentaires</b>.'); await wait(2000,r); hlMany([]);
+   focus(11,1.5); phones([{id:'N',html:home('N',st,{roll:'tap'})}]);
+   await roll(1,2,r); await walk('N',3,st,r); hl(12);
+   say('<b>Dédouanement</b> est à Zoé, qui a 2 services : Noah paie <b>100 $</b>.');
+   phones([{id:'N',html:homeMsg('N',st,[1,2],'Dédouanement','Service de Zoé : verse-lui 100 $ (2 services).')}]);
+   await wait(1200,r); money(st,'N',-100);
+ }},
+{n:'Carte Chance',cases:[7,22,36],title:'Carte Chance',
+ does:'<b>Tu tires une carte Chance</b> sur ton téléphone et tu fais ce qu\'elle dit.',
+ rules:['Certaines cartes donnent ou prennent de l\'argent.','D\'autres déplacent ton pion : l\'appli te dit où le poser.','Les « codes à activer » restent dans ton téléphone : tu les utilises au bon moment, ou tu les cèdes.'],
+ lp:'La carte s\'affiche sur ton téléphone ; les billets passent par le banquier.',
+ elp:'L\'appli applique la carte toute seule.',
+ setup:function(){return demo(3);},
+ play:async function(st,r){
+   hlMany(this.cases); focus(null); say('Les <b>3 cases Chance</b>.'); await wait(2000,r); hlMany([]);
+   focus(6,1.5); phones([{id:'N',html:home('N',st,{roll:'tap'})}]);
+   await roll(2,2,r); await walk('N',4,st,r); hl(7);
+   phones([{id:'N',html:chanceScreen('Feu vert au quai','Le quai se libère pile au bon moment. Avancez de 2 cases.')}]);
+   say('« <b>Feu vert au quai</b> » : avance de 2 cases.'); await wait(2000,r);
+   await walk('N',2,st,r); hl(9); say('Noah arrive sur <b>Hornbach</b> et joue cette case.');
+ }},
+{n:'Battle',cases:[2,17,33],title:'Battle',
+ does:'Tu défies un autre joueur. La même question s\'affiche sur vos deux téléphones après <b>3, 2, 1, OK !</b> <b>Le premier qui touche la bonne réponse gagne</b> le montant de la case.',
+ table:[['Battle 100 $','contre le joueur assis à ta droite'],['Battle 150 $','contre le joueur de ton choix'],['Battle 250 $','contre le joueur de ton choix']],
+ rules:['Une mauvaise réponse bloque ce joueur.','Personne ne trouve en 30 s : chacun verse 100 $ à la banque.'],
+ lp:'Le perdant paie le gagnant en billets.',
+ elp:'L\'appli fait le paiement.',
+ setup:function(){var s=demo(29);s.on.L=1;s.pos.L=24;return s;},
+ play:async function(st,r){
+   hlMany(this.cases); focus(null); say('Les <b>3 cases Battle</b> : 100, 150 et 250 $.'); await wait(2000,r); hlMany([]);
+   focus(32,1.5); phones([{id:'N',html:home('N',st,{roll:'tap'})},{id:'L',html:home('L',st,{})}]);
+   await roll(1,3,r); await walk('N',4,st,r); hl(33);
+   say('<b>Battle 250 $</b> : Noah défie Lina.'); await wait(1000,r);
+   await battleFx(r,'Noah','Lina',250,QEUR,'L','N');
+   money(st,'L',-250); setTimeout(function(){money(st,'N',250);},400);
+ }},
+{n:'Taxes',cases:[4,28,38],title:'Les taxes',
+ does:'<b>Tu paies la taxe à la banque.</b>',
+ table:[['Écotaxe','25 % de 200 $ = 50 $'],['Taxe RPLP','150 $'],['Taxe de transit','50 $']],
+ rules:['Carte « Exonération fiscale » : tu ne paies rien une fois.'],
+ lp:'Tu donnes les billets au banquier.',
+ elp:'L\'appli retire le montant de ton compte.',
+ setup:function(){return demo(25);},
+ play:async function(st,r){
+   hlMany(this.cases); focus(null); say('Les <b>3 taxes</b>.'); await wait(2000,r); hlMany([]);
+   focus(27,1.5); phones([{id:'N',html:home('N',st,{roll:'tap'})}]);
+   await roll(1,2,r); await walk('N',3,st,r); hl(28);
+   phones([{id:'N',html:homeMsg('N',st,[1,2],'Taxe RPLP','Taxe RPLP : verse 150 $ à la banque.')}]);
+   say('<b>Taxe RPLP</b> : Noah paie <b>150 $</b> à la banque.'); await wait(1000,r); money(st,'N',-150);
+ }},
+{n:'Zone quarantaine',cases:[10],title:'Zone quarantaine',
+ does:'Ton pion y reste bloqué. <b>À chaque tour, tu réponds à une question</b> : juste, tu sors et tu lances les dés.',
+ rules:['Après 2 échecs, tu peux payer 200 $ pour sortir.','3 tours au maximum dans la zone.','Carte « Sortie de quarantaine » : tu sors tout de suite.'],
+ lp:'Touche « Quarantaine » sur ton téléphone ; il te propose la question à ton tour.',
+ elp:'L\'appli te pose la question à ton tour.',
+ setup:function(){return demo(7);},
+ play:async function(st,r){
+   focus(9,1.5); phones([{id:'N',html:home('N',st,{roll:'tap'})}]);
+   await roll(1,2,r); await walk('N',3,st,r); hl(10); st.quar.N=1; hud(st);
+   say('Noah entre en <b>Zone quarantaine</b>.'); await wait(1600,r);
+   var base={who:'Noah répond',pill:'Sortir de quarantaine',q:QBL.q,ch:QBL.ch,cls:'k',title:'Zone quarantaine'};
+   phones([{id:'N',html:qScreen(base)}]); say('À son tour suivant : une question pour sortir.'); await wait(1800,r);
+   phones([{id:'N',html:qScreen(Object.assign({},base,{sec:40,state:{C:'good'},res:['ok','Juste ! Tu sors de quarantaine : lance les dés.']}))}]);
+   st.quar.N=0; hud(st); say('Juste : Noah sort et lance les dés.');
+ }},
+{n:'Stockage temporaire',cases:[20],title:'Stockage temporaire',
+ does:'Rien à payer, mais <b>tu passes ton prochain tour</b>.',
+ rules:['Le tour passé compte : tout le monde joue quand même le même nombre de tours.'],
+ lp:'L\'appli passe directement au joueur suivant à ton prochain tour.',
+ elp:'L\'appli passe directement au joueur suivant à ton prochain tour.',
+ setup:function(){return demo(16);},
+ play:async function(st,r){
+   focus(19,1.5); phones([{id:'N',html:home('N',st,{roll:'tap'})}]);
+   await roll(1,3,r); await walk('N',4,st,r); hl(20);
+   phones([{id:'N',html:homeMsg('N',st,[1,3],'Stockage temporaire','Stockage temporaire : tu passeras ton prochain tour.')}]);
+   say('<b>Stockage temporaire</b> : Noah passera son prochain tour.');
+ }},
+{n:'Livraison express',cases:[30],title:'Livraison express',
+ does:'<b>Tu avances tout de suite jusqu\'à GO</b>, mais <b>sans</b> toucher les 200 $.',
+ rules:['Tu y arrives seulement en tombant sur la case.'],
+ lp:'L\'appli te dit de poser ton pion sur GO.',
+ elp:'Le pion file tout seul jusqu\'à GO.',
+ setup:function(){return demo(27);},
+ play:async function(st,r){
+   focus(29,1.5); phones([{id:'N',html:home('N',st,{roll:'tap'})}]);
+   await roll(1,2,r); await walk('N',3,st,r); hl(30);
+   phones([{id:'N',html:homeMsg('N',st,[1,2],'Livraison express','Livraison express : avance ton pion jusqu\'à GO, sans toucher les 200 $.')}]);
+   say('<b>Livraison express</b> : direction GO, sans les 200 $.'); await wait(1400,r);
+   focus(35,1.2); hl(null); await walk('N',10,st,r); hl(0); say('Noah est sur <b>GO</b> (pas de 200 $).');
+ }}
+];
+
+/* Écrans de téléphone partagés */
+function chanceScreen(t,txt){return '<div class="aq c"><div class="aq-top"><span class="bk">‹</span><span class="t ax">Carte Chance</span></div><div class="aq-sheet" style="background:transparent;padding:16px 10px"><div class="chance-card"><span class="k">CARTE CHANCE</span><b class="ax">'+t+'</b><p>'+txt+'</p></div><div class="ap-btn dark tap">C\'est fait</div></div></div>';}
+function offerScreen(id,st,qui,nom,frais){return home(id,st,{overlay:'<div class="shade"></div><div class="offer"><h3>'+qui+' est sur '+nom+'</h3><p>C\'est ton entreprise. Réponds à sa place : juste, il te verse '+frais+' $ ; faux, tu lui verses 100 $.</p><div class="n">5 s</div><div class="ap-btn teal tap">Je réponds à sa place</div><div class="ap-btn">Laisser '+qui+' répondre</div></div>'});}
+function waitScreen(id,st,txt){return '<div class="ap">'+head(id,st)+'<div class="ap-body"><div class="ap-card" style="text-align:center;padding:26px 14px"><div class="ax" style="font-size:40px;font-weight:800;color:#0E7C86">…</div><p class="ap-msg">'+txt+'</p></div></div></div>';}
+async function battleFx(r,a,b,m,Q,winId,loseId){
+  var vs='<div class="vs">'+a+' <small>vs</small> '+b+'</div>';
+  function bs(inner){return '<div class="aq t"><div class="aq-top"><span class="bk">‹</span><span class="t ax">Battle · '+m+' $</span></div>'+vs+inner+'</div>';}
+  var ids=[{id:'N'},{id:'L'}];
+  var seq=[['Prêts ?','w'],['3',''],['2',''],['1',''],['OK !','w']];
+  for(var k=0;k<seq.length;k++){var cd=bs('<div class="cd"><b class="'+seq[k][1]+'">'+seq[k][0]+'</b><span>Le premier qui touche la bonne réponse gagne.</span></div>');phones(ids.map(function(x){return {id:x.id,html:cd,flash:false};}));say('Sur les deux téléphones : <b>'+seq[k][0]+'</b>');await wait(k===0?1200:800,r);}
+  function q(state,res){return bs('<div class="aq-sheet"><div class="aq-q">'+Q.q+'</div>'+Q.ch.map(function(c,k){var L='ABC'.charAt(k);return '<div class="ch'+(state[L]?' '+state[L]:'')+'"><i>'+L+'</i><span>'+c+'</span></div>';}).join('')+(res?'<div class="res '+res[0]+'">'+res[1]+'</div>':'')+'</div>');}
+  phones(ids.map(function(x){return {id:x.id,html:q({})};})); say('La même question chez les deux.'); await wait(2000,r);
+  var w=P[winId].nom, l=P[loseId].nom;
+  var fin=q({B:'good'},['ok',w+' gagne le Battle : '+l+' lui verse '+m+' $.']);
+  phones(ids.map(function(x){return {id:x.id,html:fin};})); say('<b>'+w+'</b> touche la bonne réponse le premier : il gagne '+m+' $.');
+}
 function fortune(st){
   return ORDER.map(function(id){var t=0;Object.keys(st.own).forEach(function(i){if(st.own[i]===id)t+=caseOf(+i).prix;});return {id:id,m:st.money[id],t:t};}).sort(function(a,b){return (b.m+b.t)-(a.m+a.t);});
 }
 
 /* ================= Navigation ================= */
-var cur=0;
+var CH='partie', cur=0;
+function list(){return CH==='partie'?PARTIE:CASES2;}
 var stepsNav=$('steps');
-stepsNav.innerHTML=STEPS.map(function(s,k){return '<button type="button" role="tab" data-k="'+k+'" aria-selected="false"><i>'+(k+1)+'</i>'+s.n+'</button>';}).join('');
+function buildNav(){
+  stepsNav.innerHTML=list().map(function(s,k){return '<button type="button" role="tab" data-k="'+k+'" aria-selected="false"><i>'+(k+1)+'</i>'+s.n+'</button>';}).join('');
+  $('chP').setAttribute('aria-pressed',CH==='partie'); $('chC').setAttribute('aria-pressed',CH==='cases');
+}
 stepsNav.addEventListener('click',function(e){var b=e.target.closest('button');if(b)go(+b.getAttribute('data-k'));});
-function stateBefore(k){var st=fresh();for(var i=0;i<k;i++)STEPS[i].apply(st);return st;}
+function stateBefore(k){var st=fresh();for(var i=0;i<k;i++)PARTIE[i].apply(st);return st;}
+function modeBox(s){return '<div class="mode"><b>'+(lp()?'logiPOLY · plateau sur la table':'e-logiPOLY · tout à l\'écran')+'</b>'+(lp()?s.lp:s.elp)+'</div>';}
 function panelHtml(k,st){
-  var s=STEPS[k], who=s.who?P[s.who]:null;
-  return '<div class="kicker">'+(who?'<i style="background:'+who.hex+'"></i>':'')+'Étape '+(k+1)+' sur '+STEPS.length+(who?' · tour de '+who.nom:'')+'</div><h2>'+s.title+'</h2>'+s.text(st)+
-   '<div class="mode"><b>'+(lp()?'logiPOLY · plateau sur la table':'e-logiPOLY · tout à l\'écran')+'</b>'+(lp()?s.lp:s.elp)+'</div>'+(s.rule?'<div class="rule">'+s.rule+'</div>':'')+'<div class="phones"></div>';
+  var L=list(), s=L[k];
+  if(CH==='partie'){
+    var who=s.who?P[s.who]:null;
+    return '<div class="kicker">'+(who?'<i style="background:'+who.hex+'"></i>':'')+'Une partie · '+(k+1)+' / '+L.length+'</div><h2>'+s.title+'</h2>'+(typeof s.text==='function'?s.text(st):s.text)+modeBox(s)+'<div class="phones"></div>';
+  }
+  var nb=s.cases.length;
+  return '<div class="kicker">Les cases · '+(k+1)+' / '+L.length+(nb>1?' · '+nb+' cases de ce type':'')+'</div>'+
+    '<div class="casehead">'+caseCard(s.cases[0])+'<div><h2>'+s.title+'</h2><p class="does">'+s.does+'</p></div></div>'+
+    (s.table?'<table class="out">'+s.table.map(function(t){return '<tr><td>'+t[0]+'</td><td>'+t[1]+'</td></tr>';}).join('')+'</table>':'')+
+    '<ul class="rules">'+s.rules.map(function(x){return '<li>'+x+'</li>';}).join('')+'</ul>'+modeBox(s)+'<div class="phones"></div>';
 }
 var autoT=null, playing=false;
-async function go(k,noAuto){
-  k=Math.max(0,Math.min(STEPS.length-1,k)); cur=k; var r=++RUN;
+async function go(k){
+  var L=list(); k=Math.max(0,Math.min(L.length-1,k)); cur=k; var r=++RUN;
   clearTimeout(autoT);
   stepsNav.querySelectorAll('button').forEach(function(b,i){b.setAttribute('aria-selected',i===k);b.classList.toggle('done',i<k);});
-  $('prev').disabled=k===0; $('next').disabled=k===STEPS.length-1;
-  var st=stateBefore(k); ST=st; hideDice(); hl(null); FLOATS.forEach(function(f){f.el.remove();}); FLOATS=[];
+  $('prev').disabled=k===0&&CH==='partie'; $('next').disabled=k===L.length-1&&CH==='cases';
+  var st=CH==='partie'?stateBefore(k):L[k].setup(); ST=st; hideDice(); hl(null); hlMany([]); phase(null); FLOATS.forEach(function(f){f.el.remove();}); FLOATS=[];
   placeAll(st); paintOwners(st); hud(st); say('');
-  var endSt=clone(st); STEPS[k].apply(endSt);
-  panel.innerHTML=panelHtml(k,STEPS[k].n==='Fin de partie'?endSt:st);
+  var endSt=clone(st); if(CH==='partie') L[k].apply(endSt);
+  panel.innerHTML=panelHtml(k,CH==='partie'&&L[k].n==='Fin'?endSt:st);
   try{
-    await STEPS[k].play(st,r);
+    await L[k].play.call(L[k],st,r);
     guard(r);
     if(playing){
-      if(k<STEPS.length-1) autoT=setTimeout(function(){if(r===RUN)go(k+1);},2600);
+      if(k<L.length-1) autoT=setTimeout(function(){if(r===RUN)go(k+1);},CH==='cases'?4200:2200);
+      else if(CH==='partie') autoT=setTimeout(function(){if(r===RUN)chapter('cases');},3000);
       else setPlaying(false);
     }
   }catch(e){if(e!==CANCEL)console.error(e);}
 }
-function setPlaying(on){playing=on;$('play').setAttribute('aria-pressed',on);$('play').textContent=on?'Pause':'Lecture auto';}
-$('prev').onclick=function(){setPlaying(false);go(cur-1);};
-$('next').onclick=function(){go(cur+1);};
+function chapter(c,k){CH=c;buildNav();go(k||0);}
+function next(){if(cur<list().length-1)go(cur+1);else if(CH==='partie')chapter('cases');}
+function prev(){if(cur>0)go(cur-1);else if(CH==='cases')chapter('partie',PARTIE.length-1);}
+function setPlaying(on){playing=on;$('play').setAttribute('aria-pressed',on);$('play').textContent=on?'Pause':'▶ Lecture auto';}
+$('prev').onclick=function(){setPlaying(false);prev();};
+$('next').onclick=function(){next();};
 $('replay').onclick=function(){go(cur);};
-$('play').onclick=function(){if(playing){setPlaying(false);clearTimeout(autoT);}else{setPlaying(true);go(cur===STEPS.length-1?0:cur+1);}};
+$('chP').onclick=function(){setPlaying(false);chapter('partie');};
+$('chC').onclick=function(){setPlaying(false);chapter('cases');};
+$('play').onclick=function(){if(playing){setPlaying(false);clearTimeout(autoT);}else{setPlaying(true);if(cur===list().length-1&&CH==='cases')chapter('partie');else next();}};
 function setMode(m){MODE=m;$('mLP').setAttribute('aria-pressed',m==='lp');$('mELP').setAttribute('aria-pressed',m==='elp');scene.className='scene '+m;go(cur);}
 $('mLP').onclick=function(){setMode('lp');};
 $('mELP').onclick=function(){setMode('elp');};
-document.addEventListener('keydown',function(e){if(e.target.closest&&e.target.closest('input,textarea'))return;if(e.key==='ArrowRight'){go(cur+1);}else if(e.key==='ArrowLeft'){setPlaying(false);go(cur-1);}});
+document.addEventListener('keydown',function(e){if(e.target.closest&&e.target.closest('input,textarea'))return;if(e.key==='ArrowRight'){next();}else if(e.key==='ArrowLeft'){setPlaying(false);prev();}});
+
 
 /* Plein écran */
 var wrap=$('wrap');
@@ -1023,7 +1174,26 @@ window.addEventListener('resize',onResize);
 
 /* focus() garde la dernière case pour le bouton « Suivre » */
 var _focus=focus; focus=function(i,z){LASTF=i;_focus(i,z);};
+/* Logos des entreprises : lus sur le site (uploads/logipoly-logos/), jamais dans le fichier publié. */
+function slug(t){return String(t).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-+|-+$/g,'');}
+function loadLogos(){
+  var path=location.pathname, k=path.indexOf('/wp-content/');
+  if(!/^https?:$/.test(location.protocol)||k<0) return;
+  var base=location.origin+path.slice(0,k)+'/wp-content/uploads/logipoly-logos/';
+  CASES.forEach(function(c){
+    if(c.type!=='titre'||c.kind==='service') return;
+    var url=base+slug(c.nom)+'.png', im=new Image();
+    im.onload=function(){
+      c.logo=url;
+      var cell=boardbox.querySelector('.elp-case[data-case="'+c.i+'"]'); if(!cell) return;
+      var sp=cell.querySelectorAll(':scope > span')[2]; if(sp) sp.innerHTML='<img src="'+url+'" alt="" style="max-width:124px;max-height:64px;object-fit:contain">';
+    };
+    im.src=url;
+  });
+}
 applyCam();
+loadLogos();
+buildNav();
 go(0);
 })();
 </script>
