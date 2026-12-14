@@ -7,7 +7,6 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-define( 'LOGI3D_VERSION', '1.8.0' );
 define( 'LOGI3D_FILE', $logi3d_file );
 define( 'LOGI3D_DIR', plugin_dir_path( $logi3d_file ) );
 define( 'LOGI3D_URL', plugin_dir_url( $logi3d_file ) );

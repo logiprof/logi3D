@@ -20,7 +20,7 @@ if ( ! defined( 'ABSPATH' ) ) {
  * Deux copies de Logi3D actives (ancienne copie dans un autre dossier) :
  * on ne charge pas cette copie, pour éviter l'erreur fatale « Cannot redeclare ».
  */
-if ( defined( 'LOGI3D_VERSION' ) ) {
+if ( function_exists( 'logi3d_upload_base' ) ) {
 	add_action(
 		'admin_notices',
 		function () {
@@ -32,5 +32,6 @@ if ( defined( 'LOGI3D_VERSION' ) ) {
 	return;
 }
 
+define( 'LOGI3D_VERSION', '1.8.0' );
 $logi3d_file = __FILE__;
 require __DIR__ . '/includes/logi3d-main.php';
